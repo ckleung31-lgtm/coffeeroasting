@@ -3,271 +3,95 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>咖啡豆色度分析儀 v4</title>
-<style>
-  :root { --primary: #4CAF50; --bg: #121212; --card: #1e1e1e; --text: #e0e0e0; }
-  body { font-family: -apple-system, sans-serif; margin: 0; padding: 0; background: var(--bg); color: var(--text); overflow-x: hidden; }
-
-  /* 頂部狀態列 */
-  #top-bar { position: sticky; top: 0; background: rgba(18,18,18,0.9); padding: 10px; text-align: center; font-weight: bold; z-index: 10; border-bottom: 1px solid #333; }
-  #status { font-size: 13px; color: #ff9800; font-weight: normal; }
-
-  /* 相機預覽區 */
-  #camera-container { position: relative; width: 100%; height: 50vh; background: #000; overflow: hidden; display: flex; justify-content: center; align-items: center; }
-  video { width: 100%; height: 100%; object-fit: cover; }
-
-  /* 畫面中央的對準框 */
-  #reticle { position: absolute; width: 50%; height: 30%; border: 2px dashed rgba(255,255,255,0.5); border-radius: 8px; pointer-events: none; }
-
-  /* 懸浮按鈕 */
-  .camera-controls { position: absolute; bottom: 20px; left: 0; width: 100%; display: flex; justify-content: space-around; align-items: center; padding: 0 20px; box-sizing: border-box; }
-  .cam-btn { padding: 12px 20px; border-radius: 30px; border: none; font-size: 16px; font-weight: bold; color: white; background: rgba(255,255,255,0.2); backdrop-filter: blur(5px); transition: 0.2s; }
-  .cam-btn:active { background: rgba(255,255,255,0.4); }
-  .cam-btn.active { background: var(--primary); box-shadow: 0 0 15px var(--primary); }
-  .cam-btn:disabled { opacity: 0.5; }
-
-  /* 數據面板 */
-  .panel { padding: 16px; display: flex; flex-direction: column; gap: 16px; }
-  .card { background: var(--card); border-radius: 12px; padding: 16px; box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
-  .val { font-family: monospace; font-size: 14px; margin-top: 8px; color: #aaa; line-height: 1.5; word-break: break-all; }
-  .highlight { color: #fff; font-weight: bold; }
-
-  input[type="text"], input[type="date"] { width: 100%; padding: 10px; margin: 5px 0 15px 0; background: #333; border: 1px solid #555; color: white; border-radius: 6px; box-sizing: border-box; font-size: 16px; }
-  button.action-btn { width: 100%; padding: 14px; background: var(--primary); color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 10px; }
-  button.action-btn:disabled { background: #555; }
-  button.secondary-btn { background: #2196F3; }
-
-  /* 對照表 */
-  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
-  th, td { text-align: left; padding: 8px; border-bottom: 1px solid #333; }
-  th { color: #888; }
-  a { color: #4CAF50; text-decoration: none; }
-
-  /* Toast 懸浮提示 */
-  #toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(100px); background: #333; color: #fff; padding: 12px 24px; border-radius: 30px; font-size: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.5); opacity: 0; transition: all 0.3s ease; z-index: 1000; pointer-events: none; border: 1px solid #555; }
-  #toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
-</style>
+<title>咖啡豆色度分析儀 / Coffee Color Meter</title>
+<!-- 引入外部 CSS -->
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 
 <div id="top-bar">
-  咖啡豆色度分析
-  <div id="status">請點擊下方開啟鏡頭</div>
+  <div>
+    <div data-i18n="app_title">咖啡豆色度分析</div>
+    <div id="status" data-i18n="status_init">請點擊下方開啟鏡頭</div>
+  </div>
+  <button id="lang-toggle">EN</button>
 </div>
 
-<!-- Toast 提示框 -->
 <div id="toast"></div>
 
-<!-- 相機預覽區 -->
 <div id="camera-container">
   <video id="preview" autoplay muted playsinline webkit-playsinline></video>
   <div id="reticle"></div>
 
   <div class="camera-controls">
-    <button id="btnWhite" class="cam-btn" disabled>📄 白平衡</button>
-    <button id="btnBean" class="cam-btn" disabled>🫘 測量豆</button>
+    <button id="btnWhite" class="cam-btn" data-i18n="btn_white" disabled>📄 白平衡</button>
+    <button id="btnBean" class="cam-btn" data-i18n="btn_bean" disabled>🫘 測量豆</button>
   </div>
 </div>
 
 <div class="panel">
-  <button id="btnCamera" class="action-btn">📷 開啟鏡頭</button>
+  <button id="btnCamera" class="action-btn" data-i18n="btn_camera">📷 開啟鏡頭</button>
 
   <div class="card">
-    <b>實時數據</b>
-    <div class="val" id="whiteInfo">白平衡：未校正</div>
-    <div class="val" id="beanInfo">豆數據：未測量</div>
-    <div class="val highlight" id="result" style="font-size: 20px; margin-top: 10px;">L* = —</div>
+    <b data-i18n="live_data">實時數據</b>
+    <div class="hint-text" data-i18n="hint_shadow">💡 提示：鏡頭 Top shot 容易產生陰影，建議用紙盒或杯蓋遮擋周圍雜光。</div>
+    <div class="val" id="whiteInfo" data-i18n="wb_uncorrected">白平衡：未校正</div>
+    <div class="val" id="beanInfo" data-i18n="bean_unmeasured">豆數據：未測量</div>
+    <div class="val highlight" id="result" style="font-size: 20px; margin-top: 10px;" data-i18n="lstar_empty">L* = —</div>
   </div>
 
   <div class="card">
-    <b>📝 儲存測量記錄</b>
+    <b data-i18n="save_title">📝 儲存測量記錄</b>
     <div style="margin-top:10px;">
-      <label>豆名 / 產地</label>
-      <input type="text" id="inputBeanName" placeholder="例：衣索比亞 耶加雪菲">
-
-      <label>烘焙日期</label>
-      <input type="date" id="inputRoastDate">
+      <div class="form-group">
+        <label data-i18n="label_name">豆名 / 產地</label>
+        <input type="text" id="inputBeanName" data-i18n-placeholder="ph_name" placeholder="例：耶加雪菲">
+      </div>
+      <div class="form-group">
+        <label data-i18n="label_process">處理法 (影響表面質地)</label>
+        <select id="inputProcess">
+          <option value="水洗 (Washed)" data-i18n="opt_washed">水洗 (Washed)</option>
+          <option value="日曬 (Natural)" data-i18n="opt_natural">日曬 (Natural)</option>
+          <option value="蜜處理 (Honey)" data-i18n="opt_honey">蜜處理 (Honey)</option>
+          <option value="其他 (Other)" data-i18n="opt_other">其他 (Other)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label data-i18n="label_temp">烘焙完成溫度 (Drop Temp °C)</label>
+        <input type="number" id="inputDropTemp" data-i18n-placeholder="ph_temp" placeholder="例：205" step="0.1">
+      </div>
+      <div class="form-group">
+        <label data-i18n="label_date">烘焙日期</label>
+        <input type="date" id="inputRoastDate">
+      </div>
     </div>
-    <button id="btnSave" class="action-btn" disabled>➕ 將數值加入紀錄</button>
-    <button id="btnExport" class="action-btn secondary-btn" disabled>📥 匯出 CSV (給 Google Sheet)</button>
-    <div class="val" id="recordCount">目前紀錄：0 筆</div>
+    <button id="btnSave" class="action-btn" data-i18n="btn_save" disabled>➕ 將數值加入紀錄</button>
+    <button id="btnExport" class="action-btn secondary-btn" data-i18n="btn_export" disabled>📥 匯出 CSV (給 Google Sheet)</button>
+    <div class="val" id="recordCount" data-i18n="records_count">目前紀錄：0 筆</div>
   </div>
 
   <div class="card">
-    <b>📊 L* 參考對照表 (僅供參考)</b>
-    <p style="font-size:12px; color:#aaa;">L* 值 (明度) 越低，代表豆子越深。不同相機/光源會有少許偏差，建議建立自己的基準。</p>
+    <b data-i18n="table_title">📊 L* 與 Agtron 參考對照表</b>
+    <p style="font-size:12px; color:#aaa;" data-i18n="table_desc">L* 值 (明度) 越低，代表豆子越深。不同相機/光源會有少許偏差，建議建立自己的基準。</p>
     <table>
-      <tr><th>L* 值範圍</th><th>烘焙度 (粗略)</th><th>Agtron 參考</th></tr>
-      <tr><td>75 - 85</td><td>淺焙 (Light)</td><td>~ 85-95</td></tr>
-      <tr><td>60 - 75</td><td>中淺焙 (Medium-Light)</td><td>~ 70-80</td></tr>
-      <tr><td>45 - 60</td><td>中焙 (Medium)</td><td>~ 55-65</td></tr>
-      <tr><td>30 - 45</td><td>中深焙 (Medium-Dark)</td><td>~ 40-50</td></tr>
-      <tr><td>0 - 30</td><td>深焙 (Dark)</td><td>~ 25-35</td></tr>
+      <tr>
+        <th data-i18n="th_lstar">L* 值範圍</th>
+        <th data-i18n="th_roast">烘焙度 (粗略)</th>
+        <th data-i18n="th_agtron">Agtron 參考</th>
+      </tr>
+      <tr><td>75 - 85</td><td data-i18n="roast_light">淺焙 (Light)</td><td>~ 85-95</td></tr>
+      <tr><td>60 - 75</td><td data-i18n="roast_ml">中淺焙 (Medium-Light)</td><td>~ 70-80</td></tr>
+      <tr><td>45 - 60</td><td data-i18n="roast_med">中焙 (Medium)</td><td>~ 55-65</td></tr>
+      <tr><td>30 - 45</td><td data-i18n="roast_md">中深焙 (Medium-Dark)</td><td>~ 40-50</td></tr>
+      <tr><td>0 - 30</td><td data-i18n="roast_dark">深焙 (Dark)</td><td>~ 25-35</td></tr>
     </table>
-    <p style="font-size:12px; margin-top:10px;">進階查詢：<a href="https://www.scaa.org/" target="_blank">SCA (精品咖啡協會) 標準</a> 或搜尋 <b>Agtron Scale</b>。</p>
+    <p style="font-size:12px; color:#ff9800; margin-top:10px;" data-i18n="note_process">💡 備註：日曬豆表面較粗糙且帶有銀皮，同一烘焙度下，L* 值通常會比水洗豆稍微偏低。</p>
   </div>
 </div>
 
 <canvas id="snap" style="display:none;"></canvas>
 
-<script>
-const video = document.getElementById('preview');
-const canvas = document.getElementById('snap');
-const ctx = canvas.getContext('2d', { willReadFrequently: true });
-const statusEl = document.getElementById('status');
-
-let whiteBalance = null;
-let stream = null;
-let currentLstar = null;
-let records = [];
-
-// Toast 函數
-function showToast(msg) {
-  const toast = document.getElementById('toast');
-  toast.textContent = msg;
-  toast.classList.add('show');
-  setTimeout(() => { toast.classList.remove('show'); }, 2500);
-}
-
-// 初始化日期
-document.getElementById('inputRoastDate').valueAsDate = new Date();
-
-// 開啟鏡頭
-document.getElementById('btnCamera').addEventListener('click', async () => {
-  const btn = document.getElementById('btnCamera');
-  btn.disabled = true;
-  statusEl.textContent = '要求鏡頭權限中…';
-
-  try {
-    try {
-      stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 } }, audio: false
-      });
-    } catch (e1) {
-      stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
-    }
-    video.srcObject = stream;
-    await video.play();
-
-    statusEl.textContent = '✅ 鏡頭已開啟，請先對準白紙';
-    document.getElementById('btnWhite').disabled = false;
-    btn.style.display = 'none';
-  } catch (err) {
-    statusEl.textContent = '❌ 失敗：' + err.name;
-    showToast('開鏡頭失敗，請確認權限');
-    btn.disabled = false;
-  }
-});
-
-// 核心：擷取畫面並取樣 (取中位數)
-function analyzeFrame() {
-  const w = video.videoWidth, h = video.videoHeight;
-  if (!w || !h) { showToast('畫面未準備好，請稍等'); return null; }
-
-  canvas.width = w; canvas.height = h;
-  ctx.drawImage(video, 0, 0, w, h);
-
-  const cw = Math.floor(w * 0.5), ch = Math.floor(h * 0.3);
-  const cx = Math.floor((w - cw) / 2), cy = Math.floor((h - ch) / 2);
-
-  const data = ctx.getImageData(cx, cy, cw, ch).data;
-  let rArr=[], gArr=[], bArr=[];
-
-  for (let i = 0; i < data.length; i += 40) {
-    rArr.push(data[i]); gArr.push(data[i+1]); bArr.push(data[i+2]);
-  }
-
-  const median = arr => { arr.sort((a,b)=>a-b); return arr[Math.floor(arr.length/2)]; };
-  return { r: median(rArr), g: median(gArr), b: median(bArr) };
-}
-
-// 步驟 1：影白紙
-document.getElementById('btnWhite').addEventListener('click', () => {
-  const avg = analyzeFrame();
-  if (!avg) return;
-
-  if (avg.r > 250 && avg.g > 250 && avg.b > 250) {
-    showToast('⚠️ 白紙過曝！請調暗光源');
-    return;
-  }
-
-  whiteBalance = { kr: 255/avg.r, kg: 255/avg.g, kb: 255/avg.b };
-  document.getElementById('whiteInfo').innerHTML = `白平衡校正：<span class="highlight">完成</span><br>原始 RGB=(${avg.r}, ${avg.g}, ${avg.b})`;
-
-  document.getElementById('btnWhite').classList.add('active');
-  document.getElementById('btnBean').disabled = false;
-  document.getElementById('btnBean').classList.add('active');
-  statusEl.textContent = '✅ 白平衡完成，請對準咖啡豆';
-  showToast('✅ 白平衡校正完成');
-});
-
-// 步驟 2：影咖啡豆
-document.getElementById('btnBean').addEventListener('click', () => {
-  if (!whiteBalance) { showToast('請先校正白平衡'); return; }
-  const avg = analyzeFrame();
-  if (!avg) return;
-
-  let r = Math.min(255, avg.r * whiteBalance.kr);
-  let g = Math.min(255, avg.g * whiteBalance.kg);
-  let b = Math.min(255, avg.b * whiteBalance.kb);
-
-  currentLstar = rgbToLstar(r, g, b).toFixed(1);
-
-  document.getElementById('beanInfo').innerHTML = `原始 RGB=(${avg.r}, ${avg.g}, ${avg.b})<br>校正後 RGB=(${r.toFixed(0)}, ${g.toFixed(0)}, ${b.toFixed(0)})`;
-  document.getElementById('result').textContent = `L* = ${currentLstar}`;
-
-  statusEl.textContent = '✅ 測量完成，可儲存紀錄';
-  document.getElementById('btnSave').disabled = false;
-  showToast('✅ 測量完成');
-});
-
-// 步驟 3：儲存紀錄
-document.getElementById('btnSave').addEventListener('click', () => {
-  const name = document.getElementById('inputBeanName').value || '未命名豆';
-  const date = document.getElementById('inputRoastDate').value || '未填日期';
-
-  records.push({
-    date: date,
-    name: name,
-    lstar: currentLstar,
-    timestamp: new Date().toLocaleString()
-  });
-
-  document.getElementById('recordCount').textContent = `目前紀錄：${records.length} 筆`;
-  document.getElementById('btnExport').disabled = false;
-
-  showToast(`已儲存：${name}`);
-  document.getElementById('inputBeanName').value = '';
-});
-
-// 步驟 4：匯出 CSV
-document.getElementById('btnExport').addEventListener('click', () => {
-  if (records.length === 0) return;
-
-  let csv = '\uFEFF日期,豆名/產地,L*值,測量時間\n';
-  records.forEach(r => {
-    csv += `"${r.date}","${r.name}","${r.lstar}","${r.timestamp}"\n`;
-  });
-
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-  const link = document.createElement('a');
-  link.href = URL.createObjectURL(blob);
-  link.download = `咖啡烘焙紀錄_${new Date().getTime()}.csv`;
-  link.click();
-
-  showToast('📥 已匯出 CSV');
-});
-
-function rgbToLstar(r, g, b) {
-  const srgb = [r, g, b].map(v => {
-    v /= 255;
-    return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
-  });
-  const Y = srgb[0]*0.2126 + srgb[1]*0.7152 + srgb[2]*0.0722;
-  const Yn = 1.0;
-  const f = t => t > 0.008856 ? Math.cbrt(t) : (7.787*t + 16/116);
-  return 116 * f(Y / Yn) - 16;
-}
-</script>
+<!-- 引入外部 JavaScript -->
+<script src="script.js"></script>
 </body>
 </html>
