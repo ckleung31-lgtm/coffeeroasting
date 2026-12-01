@@ -161,7 +161,7 @@ const canvas = document.getElementById('snap');
 const ctx = canvas.getContext('2d', { willReadFrequently: true });
 const statusEl = document.getElementById('status');
 
-let whiteBalance = null;
+let whiteBalance = null; // 儲存線性光空間係數 { kr, kg, kb }
 let stream = null;
 let videoTrack = null;
 let torchOn = false;
@@ -169,6 +169,7 @@ let currentLstar = null;
 let currentSD = null;
 let records = [];
 
+// 載入本地儲存紀錄
 try {
   const saved = localStorage.getItem(STORAGE_KEY);
   if (saved) records = JSON.parse(saved);
@@ -199,6 +200,7 @@ function updateRecordUI() {
 document.getElementById('inputRoastDate').valueAsDate = new Date();
 updateRecordUI();
 
+// 開啟鏡頭
 document.getElementById('btnCamera').addEventListener('click', async () => {
   const btn = document.getElementById('btnCamera');
   btn.disabled = true;
@@ -215,6 +217,7 @@ document.getElementById('btnCamera').addEventListener('click', async () => {
     video.srcObject = stream;
     await video.play();
 
+    // 檢查是否支援補光燈 (Torch)
     videoTrack = stream.getVideoTracks()[0];
     if (videoTrack && typeof videoTrack.getCapabilities === 'function') {
       const caps = videoTrack.getCapabilities();
@@ -222,3 +225,253 @@ document.getElementById('btnCamera').addEventListener('click', async () => {
         document.getElementById('btnTorch').style.display = 'inline-block';
       }
     }
+
+    statusEl.textContent = t('status_cam_ready');
+    document.getElementById('btnWhite').disabled = false;
+    btn.style.display = 'none';
+  } catch (err) {
+    statusEl.textContent = t('status_fail') + err.name;
+    showToast(t('t_cam_fail'));
+    btn.disabled = false;
+  }
+});
+
+// 補光燈切換
+document.getElementById('btnTorch').addEventListener('click', async () => {
+  if (!videoTrack) return;
+  try {
+    torchOn = !torchOn;
+    await videoTrack.applyConstraints({ advanced: [{ torch: torchOn }] });
+    const btnTorch = document.getElementById('btnTorch');
+    btnTorch.classList.toggle('torch-on', torchOn);
+  } catch (e) {
+    torchOn = false;
+  }
+});
+
+// 色彩轉換工具
+function srgbChannelToLinear(c) {
+  const v = c / 255;
+  return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+}
+
+function linearChannelToSrgb(l) {
+  const v = Math.max(0, Math.min(1, l));
+  const s = v <= 0.0031308 ? v * 12.92 : 1.055 * Math.pow(v, 1 / 2.4) - 0.055;
+  return Math.round(s * 255);
+}
+
+function linearRgbToLstar(lr, lg, lb) {
+  const Y = lr * 0.2126 + lg * 0.7152 + lb * 0.0722;
+  const f = val => val > 0.008856 ? Math.cbrt(val) : (7.787 * val + 16 / 116);
+  return Math.max(0, Math.min(100, 116 * f(Y) - 16));
+}
+
+// 精準對齊畫面虛線框並擷取像素
+function getReticlePixels() {
+  const vw = video.videoWidth, vh = video.videoHeight;
+  if (!vw || !vh) { showToast(t('t_wait')); return null; }
+
+  const container = document.getElementById('camera-container');
+  const cw = container.clientWidth;
+  const ch = container.clientHeight;
+
+  // 計算 object-fit: cover 的實際顯示縮放與裁切偏移
+  const videoRatio = vw / vh;
+  const containerRatio = cw / ch;
+  let drawW, drawH, offsetX, offsetY;
+
+  if (videoRatio > containerRatio) {
+    drawH = vh;
+    drawW = vh * containerRatio;
+    offsetX = (vw - drawW) / 2;
+    offsetY = 0;
+  } else {
+    drawW = vw;
+    drawH = vw / containerRatio;
+    offsetX = 0;
+    offsetY = (vh - drawH) / 2;
+  }
+
+  // 對應 CSS #reticle (width: 46%, height: 34%, 置中)
+  const rx = Math.floor(offsetX + drawW * 0.27);
+  const ry = Math.floor(offsetY + drawH * 0.33);
+  const rw = Math.floor(drawW * 0.46);
+  const rh = Math.floor(drawH * 0.34);
+
+  canvas.width = vw;
+  canvas.height = vh;
+  ctx.drawImage(video, 0, 0, vw, vh);
+
+  const imgData = ctx.getImageData(rx, ry, rw, rh).data;
+  const pixels = [];
+
+  // 每隔 2 個像素取樣，保留足夠樣本量
+  for (let i = 0; i < imgData.length; i += 8) {
+    const r = imgData[i];
+    const g = imgData[i + 1];
+    const b = imgData[i + 2];
+    const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    pixels.push({ r, g, b, lum });
+  }
+  return pixels;
+}
+
+// 白平衡校正（取中間 20%-80% 避免邊緣陰影）
+document.getElementById('btnWhite').addEventListener('click', () => {
+  const pixels = getReticlePixels();
+  if (!pixels || pixels.length === 0) return;
+
+  pixels.sort((a, b) => a.lum - b.lum);
+  const start = Math.floor(pixels.length * 0.2);
+  const end = Math.floor(pixels.length * 0.8);
+  const slice = pixels.slice(start, end);
+
+  let sumR = 0, sumG = 0, sumB = 0;
+  slice.forEach(p => { sumR += p.r; sumG += p.g; sumB += p.b; });
+  const avgR = sumR / slice.length;
+  const avgG = sumG / slice.length;
+  const avgB = sumB / slice.length;
+
+  if (avgR > 248 && avgG > 248 && avgB > 248) {
+    showToast(t('t_over'));
+    return;
+  }
+
+  // 白紙反光率約 88% (對應 sRGB ~230)，於線性光空間計算白平衡係數
+  const targetLinear = srgbChannelToLinear(230);
+  whiteBalance = {
+    kr: targetLinear / Math.max(0.001, srgbChannelToLinear(avgR)),
+    kg: targetLinear / Math.max(0.001, srgbChannelToLinear(avgG)),
+    kb: targetLinear / Math.max(0.001, srgbChannelToLinear(avgB))
+  };
+
+  document.getElementById('whiteInfo').innerHTML = `${t('wb_done')}(${Math.round(avgR)}, ${Math.round(avgG)}, ${Math.round(avgB)})`;
+  document.getElementById('btnWhite').classList.add('active');
+  document.getElementById('btnBean').disabled = false;
+  document.getElementById('btnBean').classList.add('active');
+  statusEl.textContent = t('status_wb_ready');
+  showToast(t('t_wb_ok'));
+});
+
+// 測量整粒熟豆（剔除最暗 35% 豆縫陰影 + 最亮 15% 反光高光）
+document.getElementById('btnBean').addEventListener('click', () => {
+  if (!whiteBalance) { showToast(t('t_need_wb')); return; }
+  const pixels = getReticlePixels();
+  if (!pixels || pixels.length === 0) return;
+
+  // 檢查高光過曝比例
+  const glareCount = pixels.filter(p => p.lum > 240).length;
+  const glareRatio = glareCount / pixels.length;
+
+  pixels.sort((a, b) => a.lum - b.lum);
+  const start = Math.floor(pixels.length * 0.35);
+  const end = Math.floor(pixels.length * 0.85);
+  const validPixels = pixels.slice(start, end);
+
+  let sumR = 0, sumG = 0, sumB = 0;
+  const lstarList = [];
+
+  validPixels.forEach(p => {
+    sumR += p.r;
+    sumG += p.g;
+    sumB += p.b;
+
+    const lr = srgbChannelToLinear(p.r) * whiteBalance.kr;
+    const lg = srgbChannelToLinear(p.g) * whiteBalance.kg;
+    const lb = srgbChannelToLinear(p.b) * whiteBalance.kb;
+    lstarList.push(linearRgbToLstar(lr, lg, lb));
+  });
+
+  const rawR = sumR / validPixels.length;
+  const rawG = sumG / validPixels.length;
+  const rawB = sumB / validPixels.length;
+
+  const calLinearR = srgbChannelToLinear(rawR) * whiteBalance.kr;
+  const calLinearG = srgbChannelToLinear(rawG) * whiteBalance.kg;
+  const calLinearB = srgbChannelToLinear(rawB) * whiteBalance.kb;
+
+  const calSrgbR = linearChannelToSrgb(calLinearR);
+  const calSrgbG = linearChannelToSrgb(calLinearG);
+  const calSrgbB = linearChannelToSrgb(calLinearB);
+
+  const meanLstar = lstarList.reduce((acc, v) => acc + v, 0) / lstarList.length;
+  const variance = lstarList.reduce((acc, v) => acc + Math.pow(v - meanLstar, 2), 0) / lstarList.length;
+  const sdLstar = Math.sqrt(variance);
+
+  currentLstar = meanLstar.toFixed(1);
+  currentSD = sdLstar.toFixed(1);
+
+  document.getElementById('beanInfo').innerHTML =
+    `${t('bean_raw')}(${Math.round(rawR)}, ${Math.round(rawG)}, ${Math.round(rawB)})<br>` +
+    `${t('bean_cal')}(${calSrgbR}, ${calSrgbG}, ${calSrgbB}) ｜ ${t('bean_sd')}±${currentSD}`;
+  document.getElementById('result').textContent = `L* = ${currentLstar}`;
+
+  statusEl.textContent = t('status_done');
+  document.getElementById('btnSave').disabled = false;
+
+  if (glareRatio > 0.15) {
+    showToast(t('t_bean_glare'));
+  } else {
+    showToast(t('t_measured'));
+  }
+});
+
+// 儲存紀錄
+document.getElementById('btnSave').addEventListener('click', () => {
+  const nameInput = document.getElementById('inputBeanName').value.trim();
+  const name = nameInput || (currentLang === 'zh' ? '未命名豆' : 'Unnamed');
+  const date = document.getElementById('inputRoastDate').value || '-';
+  const processType = document.getElementById('inputProcess').value;
+  const dropTemp = document.getElementById('inputDropTemp').value || '-';
+
+  const now = new Date();
+  const pad = n => String(n).padStart(2, '0');
+  const timestamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+
+  records.push({
+    date,
+    name,
+    process: processType,
+    dropTemp,
+    lstar: currentLstar,
+    sd: currentSD || '-',
+    timestamp
+  });
+
+  saveToStorage();
+  updateRecordUI();
+
+  showToast(t('t_saved', { name }));
+  document.getElementById('inputBeanName').value = '';
+  document.getElementById('inputDropTemp').value = '';
+});
+
+// 匯出 CSV
+document.getElementById('btnExport').addEventListener('click', () => {
+  if (records.length === 0) return;
+
+  let csv = `\uFEFF${t('csv_date')},${t('csv_name')},${t('csv_process')},${t('csv_temp')},${t('csv_lstar')},${t('csv_sd')},${t('csv_time')}\n`;
+  records.forEach(r => {
+    const safeName = String(r.name).replace(/"/g, '""');
+    csv += `"${r.date}","${safeName}","${r.process}","${r.dropTemp}","${r.lstar}","${r.sd || '-'}","${r.timestamp}"\n`;
+  });
+
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = `Coffee_Records_${new Date().toISOString().slice(0, 10)}.csv`;
+  link.click();
+
+  showToast(t('t_exported'));
+});
+
+// 清除紀錄
+document.getElementById('btnClear').addEventListener('click', () => {
+  if (records.length === 0) return;
+  if (!confirm(t('confirm_clear'))) return;
+  records = [];
+  saveToStorage();
+  updateRecordUI();
+  showToast(t('t_cleared'));
+});
