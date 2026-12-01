@@ -9,8 +9,8 @@
 <body>
 
 <div id="top-bar">
-  <div>
-    <div data-i18n="app_title">咖啡豆色度分析</div>
+  <div class="brand">
+    <div class="app-title" data-i18n="app_title">咖啡豆色度分析</div>
     <div id="status" data-i18n="status_init">請點擊下方開啟鏡頭</div>
   </div>
   <button id="lang-toggle">EN</button>
@@ -32,7 +32,52 @@
 <div class="panel">
   <button id="btnCamera" class="action-btn" data-i18n="btn_camera">📷 開啟鏡頭</button>
 
-  <!-- 暗盒與補光圖解（可收合） -->
+  <!-- Omni 風格分析結果主卡 -->
+  <div class="card omni-result-card">
+    <div class="card-header">
+      <span class="card-label" data-i18n="live_data">ANALYZER OUTPUT / 實時分析</span>
+      <span class="badge" id="roastBadge" data-i18n="roast_wait">等待測量</span>
+    </div>
+
+    <div class="omni-metrics">
+      <div class="metric-primary">
+        <div class="metric-title">L* VALUE</div>
+        <div class="metric-value" id="result">—</div>
+      </div>
+      <div class="metric-divider"></div>
+      <div class="metric-secondary">
+        <div class="metric-sub-row">
+          <span class="sub-label">EST. AGTRON</span>
+          <span class="sub-val" id="agtronEst">—</span>
+        </div>
+        <div class="metric-sub-row">
+          <span class="sub-label" data-i18n="label_sd">均勻度 SD</span>
+          <span class="sub-val" id="sdVal">—</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 光譜尺規 -->
+    <div class="spectrum-wrap">
+      <div class="spectrum-bar">
+        <div class="spectrum-marker" id="spectrumMarker" style="left: 50%; display: none;"></div>
+      </div>
+      <div class="spectrum-ticks">
+        <span>85 (Light)</span>
+        <span>60 (Med)</span>
+        <span>35</span>
+        <span>15 (Dark)</span>
+      </div>
+    </div>
+
+    <div class="tech-readout">
+      <div id="whiteInfo" data-i18n="wb_uncorrected">白平衡：未校正</div>
+      <div id="beanInfo" data-i18n="bean_unmeasured">豆數據：未測量</div>
+    </div>
+    <div class="hint-text" data-i18n="hint_shadow">💡 已自動剔除 35% 豆縫陰影與 15% 反光點，僅計算豆身表面有效像素。</div>
+  </div>
+
+  <!-- 暗盒製作與拍攝圖解（全雙語 SVG） -->
   <details class="card guide-details">
     <summary class="guide-summary" data-i18n="guide_title">📦 暗盒製作與拍攝圖解（點擊展開）</summary>
     <div class="guide-content">
@@ -41,59 +86,48 @@
       <div class="svg-grid">
         <!-- 圖示 1：暗盒剖面圖 -->
         <div class="svg-box">
-          <svg viewBox="0 0 300 210" width="100%" aria-label="Light box setup diagram">
-            <!-- 紙箱外框 -->
-            <rect x="45" y="45" width="210" height="145" fill="#181818" stroke="#777" stroke-width="2" rx="4"/>
-            <!-- 頂部開孔 -->
-            <rect x="105" y="42" width="90" height="8" fill="#121212"/>
-            <!-- 手機 -->
-            <rect x="85" y="26" width="130" height="16" rx="4" fill="#444" stroke="#aaa" stroke-width="1.5"/>
-            <!-- 鏡頭與閃光燈 -->
-            <circle cx="132" cy="42" r="4" fill="#2196F3"/>
-            <circle cx="165" cy="42" r="4" fill="#FFC107"/>
-            <!-- 柔光貼提示 -->
-            <rect x="157" y="46" width="16" height="4" fill="#fff" opacity="0.8"/>
-            <!-- 光線擴散 -->
-            <polygon points="165,50 95,172 225,172" fill="#FFC107" opacity="0.12"/>
-            <!-- 高度標示 -->
-            <line x1="25" y1="45" x2="25" y2="188" stroke="#4CAF50" stroke-width="1.5" stroke-dasharray="3,3"/>
-            <text x="8" y="115" fill="#4CAF50" font-size="11" font-family="sans-serif">15-20</text>
-            <text x="12" y="128" fill="#4CAF50" font-size="11" font-family="sans-serif">cm</text>
-            <!-- 底部咖啡豆單層 -->
-            <ellipse cx="95" cy="182" rx="10" ry="5" fill="#5D4037"/>
-            <ellipse cx="117" cy="182" rx="10" ry="5" fill="#4E342E"/>
-            <ellipse cx="139" cy="182" rx="10" ry="5" fill="#5D4037"/>
-            <ellipse cx="161" cy="182" rx="10" ry="5" fill="#4E342E"/>
-            <ellipse cx="183" cy="182" rx="10" ry="5" fill="#5D4037"/>
-            <ellipse cx="205" cy="182" rx="10" ry="5" fill="#4E342E"/>
-            <!-- 標註文字 -->
-            <text x="150" y="18" fill="#e0e0e0" font-size="11" text-anchor="middle" font-family="sans-serif">iPhone (鏡頭 + 閃光燈同時露出)</text>
-            <text x="208" y="64" fill="#FFC107" font-size="10" font-family="sans-serif">霧面膠帶柔光</text>
-            <text x="150" y="203" fill="#aaa" font-size="11" text-anchor="middle" font-family="sans-serif">熟豆平鋪單層、鋪滿取樣框</text>
+          <svg viewBox="0 0 300 215" width="100%" aria-label="Light box setup diagram">
+            <rect x="45" y="48" width="210" height="142" fill="#14171a" stroke="#4a5568" stroke-width="2" rx="4"/>
+            <rect x="105" y="45" width="90" height="8" fill="#0d0f12"/>
+            <rect x="85" y="28" width="130" height="16" rx="4" fill="#2d3748" stroke="#a0aec0" stroke-width="1.5"/>
+            <circle cx="132" cy="44" r="4" fill="#00E676"/>
+            <circle cx="165" cy="44" r="4" fill="#FFC107"/>
+            <rect x="157" y="48" width="16" height="4" fill="#fff" opacity="0.85"/>
+            <polygon points="165,52 95,172 225,172" fill="#FFC107" opacity="0.1"/>
+            <line x1="25" y1="48" x2="25" y2="188" stroke="#00E676" stroke-width="1.5" stroke-dasharray="3,3"/>
+            <text x="6" y="115" fill="#00E676" font-size="10" font-family="monospace">15-20</text>
+            <text x="12" y="127" fill="#00E676" font-size="10" font-family="monospace">cm</text>
+            <ellipse cx="95" cy="182" rx="10" ry="5" fill="#6D4C41"/>
+            <ellipse cx="117" cy="182" rx="10" ry="5" fill="#5D4037"/>
+            <ellipse cx="139" cy="182" rx="10" ry="5" fill="#6D4C41"/>
+            <ellipse cx="161" cy="182" rx="10" ry="5" fill="#5D4037"/>
+            <ellipse cx="183" cy="182" rx="10" ry="5" fill="#6D4C41"/>
+            <ellipse cx="205" cy="182" rx="10" ry="5" fill="#5D4037"/>
+            <text x="150" y="18" fill="#e2e8f0" font-size="11" text-anchor="middle" font-family="sans-serif" data-i18n="svg_top_label">iPhone (鏡頭 + 閃光燈同時露出)</text>
+            <text x="222" y="66" fill="#FFC107" font-size="10" text-anchor="middle" font-family="sans-serif" data-i18n="svg_diffuser">霧面膠帶柔光</text>
+            <text x="150" y="206" fill="#a0aec0" font-size="11" text-anchor="middle" font-family="sans-serif" data-i18n="svg_bottom_label">熟豆平鋪單層、鋪滿取樣框</text>
           </svg>
         </div>
 
         <!-- 圖示 2：擺放對比 -->
         <div class="svg-box">
-          <svg viewBox="0 0 300 130" width="100%" aria-label="Bean placement comparison">
-            <!-- 正確 -->
-            <rect x="15" y="25" width="120" height="80" rx="6" fill="#222" stroke="#4CAF50" stroke-width="2"/>
-            <text x="75" y="17" fill="#4CAF50" font-size="11" font-weight="bold" text-anchor="middle" font-family="sans-serif">✓ 單層緊密鋪滿</text>
-            <g fill="#5D4037" stroke="#3E2723" stroke-width="1">
-              <ellipse cx="40" cy="45" rx="12" ry="8"/><ellipse cx="66" cy="45" rx="12" ry="8"/><ellipse cx="92" cy="45" rx="12" ry="8"/><ellipse cx="114" cy="45" rx="10" ry="8"/>
-              <ellipse cx="38" cy="65" rx="12" ry="8"/><ellipse cx="64" cy="65" rx="12" ry="8"/><ellipse cx="90" cy="65" rx="12" ry="8"/><ellipse cx="114" cy="65" rx="10" ry="8"/>
-              <ellipse cx="40" cy="85" rx="12" ry="8"/><ellipse cx="66" cy="85" rx="12" ry="8"/><ellipse cx="92" cy="85" rx="12" ry="8"/><ellipse cx="114" cy="85" rx="10" ry="8"/>
+          <svg viewBox="0 0 300 135" width="100%" aria-label="Bean placement comparison">
+            <rect x="15" y="26" width="120" height="80" rx="6" fill="#1a1e24" stroke="#00E676" stroke-width="1.5"/>
+            <text x="75" y="17" fill="#00E676" font-size="11" font-weight="bold" text-anchor="middle" font-family="sans-serif" data-i18n="svg_good">✓ 單層緊密鋪滿</text>
+            <g fill="#6D4C41" stroke="#3E2723" stroke-width="1">
+              <ellipse cx="40" cy="46" rx="12" ry="8"/><ellipse cx="66" cy="46" rx="12" ry="8"/><ellipse cx="92" cy="46" rx="12" ry="8"/><ellipse cx="114" cy="46" rx="10" ry="8"/>
+              <ellipse cx="38" cy="66" rx="12" ry="8"/><ellipse cx="64" cy="66" rx="12" ry="8"/><ellipse cx="90" cy="66" rx="12" ry="8"/><ellipse cx="114" cy="66" rx="10" ry="8"/>
+              <ellipse cx="40" cy="86" rx="12" ry="8"/><ellipse cx="66" cy="86" rx="12" ry="8"/><ellipse cx="92" cy="86" rx="12" ry="8"/><ellipse cx="114" cy="86" rx="10" ry="8"/>
             </g>
 
-            <!-- 錯誤 -->
-            <rect x="165" y="25" width="120" height="80" rx="6" fill="#222" stroke="#F44336" stroke-width="2"/>
-            <text x="225" y="17" fill="#F44336" font-size="11" font-weight="bold" text-anchor="middle" font-family="sans-serif">✗ 過疏露底 / 堆疊</text>
-            <g fill="#5D4037" stroke="#3E2723" stroke-width="1">
-              <ellipse cx="195" cy="50" rx="11" ry="7"/>
-              <ellipse cx="250" cy="75" rx="11" ry="7"/>
-              <ellipse cx="215" cy="82" rx="11" ry="7"/>
+            <rect x="165" y="26" width="120" height="80" rx="6" fill="#1a1e24" stroke="#FF5252" stroke-width="1.5"/>
+            <text x="225" y="17" fill="#FF5252" font-size="11" font-weight="bold" text-anchor="middle" font-family="sans-serif" data-i18n="svg_bad">✗ 過疏露底 / 堆疊</text>
+            <g fill="#6D4C41" stroke="#3E2723" stroke-width="1">
+              <ellipse cx="195" cy="51" rx="11" ry="7"/>
+              <ellipse cx="250" cy="76" rx="11" ry="7"/>
+              <ellipse cx="215" cy="83" rx="11" ry="7"/>
             </g>
-            <text x="225" y="122" fill="#aaa" font-size="10" text-anchor="middle" font-family="sans-serif">露白會拉高 L*；堆疊會產生深陰影</text>
+            <text x="150" y="125" fill="#a0aec0" font-size="10" text-anchor="middle" font-family="sans-serif" data-i18n="svg_compare_note">露白會拉高 L*；堆疊會產生深陰影</text>
           </svg>
         </div>
       </div>
@@ -106,17 +140,12 @@
     </div>
   </details>
 
+  <!-- 儲存紀錄 -->
   <div class="card">
-    <b data-i18n="live_data">實時數據</b>
-    <div class="hint-text" data-i18n="hint_shadow">💡 提示：已自動剔除 35% 豆縫陰影與 15% 反光點，僅計算豆身表面有效像素。</div>
-    <div class="val" id="whiteInfo" data-i18n="wb_uncorrected">白平衡：未校正</div>
-    <div class="val" id="beanInfo" data-i18n="bean_unmeasured">豆數據：未測量</div>
-    <div class="val highlight" id="result" style="font-size: 20px; margin-top: 10px;" data-i18n="lstar_empty">L* = —</div>
-  </div>
-
-  <div class="card">
-    <b data-i18n="save_title">📝 儲存測量記錄</b>
-    <div style="margin-top:10px;">
+    <div class="card-header">
+      <span class="card-label" data-i18n="save_title">📝 儲存測量記錄</span>
+    </div>
+    <div style="margin-top:12px;">
       <div class="form-group">
         <label data-i18n="label_name">豆名 / 產地</label>
         <input type="text" id="inputBeanName" data-i18n-placeholder="ph_name" placeholder="例：耶加雪菲">
@@ -147,9 +176,12 @@
     </div>
   </div>
 
+  <!-- 對照表 -->
   <div class="card">
-    <b data-i18n="table_title">📊 L* 與 Agtron 參考對照表</b>
-    <p style="font-size:12px; color:#aaa;" data-i18n="table_desc">L* 值 (明度) 越低，代表豆子越深。不同相機/光源會有少許偏差，建議建立自己的基準。</p>
+    <div class="card-header">
+      <span class="card-label" data-i18n="table_title">📊 L* 與 Agtron 參考對照表</span>
+    </div>
+    <p style="font-size:12px; color:#8b949e; margin-top:8px;" data-i18n="table_desc">L* 值 (明度) 越低，代表豆子越深。不同相機/光源會有少許偏差，建議建立自己的基準。</p>
     <table>
       <tr>
         <th data-i18n="th_lstar">L* 值範圍</th>
@@ -162,7 +194,7 @@
       <tr><td>30 - 45</td><td data-i18n="roast_md">中深焙 (Medium-Dark)</td><td>~ 40-50</td></tr>
       <tr><td>0 - 30</td><td data-i18n="roast_dark">深焙 (Dark)</td><td>~ 25-35</td></tr>
     </table>
-    <p style="font-size:12px; color:#ff9800; margin-top:10px;" data-i18n="note_process">💡 備註：日曬豆表面較粗糙且帶有銀皮，同一烘焙度下，L* 值通常會比水洗豆稍微偏低。</p>
+    <p style="font-size:12px; color:#ffab40; margin-top:10px;" data-i18n="note_process">💡 備註：日曬豆表面較粗糙且帶有銀皮，同一烘焙度下，L* 值通常會比水洗豆稍微偏低。</p>
   </div>
 </div>
 

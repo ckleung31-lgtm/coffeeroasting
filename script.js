@@ -12,20 +12,26 @@ const i18n = {
     btn_torch: "🔦 補光",
     btn_white: "📄 白平衡",
     btn_bean: "🫘 測量豆",
+    live_data: "ANALYZER OUTPUT / 實時分析",
+    roast_wait: "等待測量",
+    label_sd: "均勻度 SD",
     guide_title: "📦 暗盒製作與拍攝圖解（點擊展開）",
     guide_intro: "固定光線與距離是準確測量整粒熟豆的關鍵：",
+    svg_top_label: "iPhone (鏡頭 + 閃光燈同時露出)",
+    svg_diffuser: "霧面膠帶柔光",
+    svg_bottom_label: "熟豆平鋪單層、鋪滿取樣框",
+    svg_good: "✓ 單層緊密鋪滿",
+    svg_bad: "✗ 過疏露底 / 堆疊",
+    svg_compare_note: "露白會拉高 L*；堆疊會產生深陰影",
     guide_li1: "<b>箱頂開孔：</b>開約 3.5 × 2.5 cm 孔，確保鏡頭與閃光燈同時無遮擋。",
     guide_li2: "<b>iPhone 補光調節：</b>控制中心長按手電筒調至<b>第 1–2 格（低亮度）</b>，並在閃光燈貼一層霧面膠帶柔光，避免豆面油光過曝。",
     guide_li3: "<b>同平面校準：</b>先放白紙按「白平衡」，再原位換上熟豆按「測量豆」。",
-    live_data: "實時數據",
-    hint_shadow: "💡 提示：已自動剔除 35% 豆縫陰影與 15% 反光點，僅計算豆身表面有效像素。",
+    hint_shadow: "💡 已自動剔除 35% 豆縫陰影與 15% 反光點，僅計算豆身表面有效像素。",
     wb_uncorrected: "白平衡：未校正",
-    wb_done: "白平衡校正：<span class='highlight'>完成</span><br>白紙基準 RGB=",
+    wb_done: "白平衡校正：<span class='highlight'>完成</span> ｜ 白紙基準 RGB=",
     bean_unmeasured: "豆數據：未測量",
     bean_raw: "豆身有效 RGB=",
-    bean_cal: "校正後 RGB=",
-    bean_sd: "表面色差 SD=",
-    lstar_empty: "L* = —",
+    bean_cal: "校正 RGB=",
     save_title: "📝 儲存測量記錄",
     label_name: "豆名 / 產地",
     ph_name: "例：耶加雪菲",
@@ -58,7 +64,7 @@ const i18n = {
     t_exported: "📥 已匯出 CSV",
     t_cleared: "已清除所有本地紀錄",
     confirm_clear: "確定要清除所有已儲存的紀錄嗎？",
-    csv_date: "日期", csv_name: "豆名/產地", csv_process: "處理法", csv_temp: "烘焙完成溫度", csv_lstar: "L*值", csv_sd: "色差SD", csv_time: "測量時間"
+    csv_date: "日期", csv_name: "豆名/產地", csv_process: "處理法", csv_temp: "烘焙完成溫度", csv_lstar: "L*值", csv_agtron: "估算Agtron", csv_sd: "色差SD", csv_time: "測量時間"
   },
   en: {
     app_title: "Coffee Color Meter",
@@ -72,20 +78,26 @@ const i18n = {
     btn_torch: "🔦 Torch",
     btn_white: "📄 White Balance",
     btn_bean: "🫘 Measure Bean",
+    live_data: "ANALYZER OUTPUT",
+    roast_wait: "READY",
+    label_sd: "UNIFORMITY SD",
     guide_title: "📦 Light Box & Lighting Guide (Tap to expand)",
     guide_intro: "Consistent lighting and distance are essential for whole bean accuracy:",
+    svg_top_label: "iPhone (Expose both lens & flash)",
+    svg_diffuser: "Matte tape diffuser",
+    svg_bottom_label: "Single flat layer filling reticle",
+    svg_good: "✓ Dense Single Layer",
+    svg_bad: "✗ Sparse / Stacked",
+    svg_compare_note: "Gaps raise L*; stacking casts deep shadows",
     guide_li1: "<b>Top Cutout:</b> Cut a ~3.5 × 2.5 cm hole so both lens and flash are unobstructed.",
     guide_li2: "<b>iPhone Torch Brightness:</b> Long-press flashlight in Control Center to <b>Level 1–2 (Low)</b>, and diffuse flash with matte tape to prevent oil glare.",
     guide_li3: "<b>Same Plane Calibration:</b> Calibrate on white paper first, then swap in whole beans at the exact same spot.",
-    live_data: "Live Data",
-    hint_shadow: "💡 Tip: Auto-excludes 35% shadow gaps & 15% glare highlights, sampling only bean surface.",
+    hint_shadow: "💡 Auto-excludes 35% shadow gaps & 15% glare highlights, sampling only bean surface.",
     wb_uncorrected: "White Balance: Uncorrected",
-    wb_done: "White Balance: <span class='highlight'>Done</span><br>White Ref RGB=",
+    wb_done: "White Balance: <span class='highlight'>Done</span> ｜ Ref RGB=",
     bean_unmeasured: "Bean Data: Unmeasured",
     bean_raw: "Surface RGB=",
     bean_cal: "Calibrated RGB=",
-    bean_sd: "Surface SD=",
-    lstar_empty: "L* = —",
     save_title: "📝 Save Record",
     label_name: "Bean Name / Origin",
     ph_name: "e.g., Yirgacheffe",
@@ -118,12 +130,43 @@ const i18n = {
     t_exported: "📥 CSV Exported",
     t_cleared: "All local records cleared.",
     confirm_clear: "Clear all saved records?",
-    csv_date: "Date", csv_name: "Bean/Origin", csv_process: "Process", csv_temp: "Drop Temp", csv_lstar: "L* Value", csv_sd: "Color SD", csv_time: "Timestamp"
+    csv_date: "Date", csv_name: "Bean/Origin", csv_process: "Process", csv_temp: "Drop Temp", csv_lstar: "L* Value", csv_agtron: "Est. Agtron", csv_sd: "Color SD", csv_time: "Timestamp"
   }
 };
 
 let currentLang = 'zh';
 const STORAGE_KEY = 'greendoor_coffee_lstar_records_v1';
+
+// 狀態暫存，方便切換語言時同步更新動態數值文字
+let lastWhiteAvg = null;
+let lastBeanStats = null;
+
+function getRoastCategoryKey(lstar) {
+  if (lstar >= 75) return 'roast_light';
+  if (lstar >= 60) return 'roast_ml';
+  if (lstar >= 45) return 'roast_med';
+  if (lstar >= 30) return 'roast_md';
+  return 'roast_dark';
+}
+
+function estimateAgtron(lstar) {
+  // 對應對照表的線性近似換算
+  const est = 1.15 * lstar + 2;
+  return Math.max(15, Math.min(100, Math.round(est)));
+}
+
+function renderDynamicData() {
+  if (lastWhiteAvg) {
+    document.getElementById('whiteInfo').innerHTML =
+      `${t('wb_done')}(${lastWhiteAvg.r}, ${lastWhiteAvg.g}, ${lastWhiteAvg.b})`;
+  }
+  if (lastBeanStats) {
+    document.getElementById('beanInfo').innerHTML =
+      `${t('bean_raw')}(${lastBeanStats.rawR}, ${lastBeanStats.rawG}, ${lastBeanStats.rawB}) ｜ ` +
+      `${t('bean_cal')}(${lastBeanStats.calR}, ${lastBeanStats.calG}, ${lastBeanStats.calB})`;
+    document.getElementById('roastBadge').textContent = t(getRoastCategoryKey(parseFloat(lastBeanStats.lstar)));
+  }
+}
 
 function setLanguage(lang) {
   currentLang = lang;
@@ -132,7 +175,14 @@ function setLanguage(lang) {
 
   document.querySelectorAll('[data-i18n]').forEach(el => {
     const key = el.getAttribute('data-i18n');
-    if (i18n[lang][key]) el.innerHTML = i18n[lang][key];
+    if (i18n[lang][key]) {
+      // SVG 內的 <text> 使用 textContent，一般 HTML 標籤使用 innerHTML
+      if (el instanceof SVGElement) {
+        el.textContent = i18n[lang][key];
+      } else {
+        el.innerHTML = i18n[lang][key];
+      }
+    }
   });
 
   document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
@@ -140,6 +190,7 @@ function setLanguage(lang) {
     if (i18n[lang][key]) el.placeholder = i18n[lang][key];
   });
 
+  renderDynamicData();
   updateRecordUI();
 }
 
@@ -161,15 +212,15 @@ const canvas = document.getElementById('snap');
 const ctx = canvas.getContext('2d', { willReadFrequently: true });
 const statusEl = document.getElementById('status');
 
-let whiteBalance = null; // 儲存線性光空間係數 { kr, kg, kb }
+let whiteBalance = null;
 let stream = null;
 let videoTrack = null;
 let torchOn = false;
 let currentLstar = null;
+let currentAgtron = null;
 let currentSD = null;
 let records = [];
 
-// 載入本地儲存紀錄
 try {
   const saved = localStorage.getItem(STORAGE_KEY);
   if (saved) records = JSON.parse(saved);
@@ -200,7 +251,6 @@ function updateRecordUI() {
 document.getElementById('inputRoastDate').valueAsDate = new Date();
 updateRecordUI();
 
-// 開啟鏡頭
 document.getElementById('btnCamera').addEventListener('click', async () => {
   const btn = document.getElementById('btnCamera');
   btn.disabled = true;
@@ -217,7 +267,6 @@ document.getElementById('btnCamera').addEventListener('click', async () => {
     video.srcObject = stream;
     await video.play();
 
-    // 檢查是否支援補光燈 (Torch)
     videoTrack = stream.getVideoTracks()[0];
     if (videoTrack && typeof videoTrack.getCapabilities === 'function') {
       const caps = videoTrack.getCapabilities();
@@ -236,20 +285,17 @@ document.getElementById('btnCamera').addEventListener('click', async () => {
   }
 });
 
-// 補光燈切換
 document.getElementById('btnTorch').addEventListener('click', async () => {
   if (!videoTrack) return;
   try {
     torchOn = !torchOn;
     await videoTrack.applyConstraints({ advanced: [{ torch: torchOn }] });
-    const btnTorch = document.getElementById('btnTorch');
-    btnTorch.classList.toggle('torch-on', torchOn);
+    document.getElementById('btnTorch').classList.toggle('torch-on', torchOn);
   } catch (e) {
     torchOn = false;
   }
 });
 
-// 色彩轉換工具
 function srgbChannelToLinear(c) {
   const v = c / 255;
   return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
@@ -267,7 +313,6 @@ function linearRgbToLstar(lr, lg, lb) {
   return Math.max(0, Math.min(100, 116 * f(Y) - 16));
 }
 
-// 精準對齊畫面虛線框並擷取像素
 function getReticlePixels() {
   const vw = video.videoWidth, vh = video.videoHeight;
   if (!vw || !vh) { showToast(t('t_wait')); return null; }
@@ -276,7 +321,6 @@ function getReticlePixels() {
   const cw = container.clientWidth;
   const ch = container.clientHeight;
 
-  // 計算 object-fit: cover 的實際顯示縮放與裁切偏移
   const videoRatio = vw / vh;
   const containerRatio = cw / ch;
   let drawW, drawH, offsetX, offsetY;
@@ -293,7 +337,6 @@ function getReticlePixels() {
     offsetY = (vh - drawH) / 2;
   }
 
-  // 對應 CSS #reticle (width: 46%, height: 34%, 置中)
   const rx = Math.floor(offsetX + drawW * 0.27);
   const ry = Math.floor(offsetY + drawH * 0.33);
   const rw = Math.floor(drawW * 0.46);
@@ -306,7 +349,6 @@ function getReticlePixels() {
   const imgData = ctx.getImageData(rx, ry, rw, rh).data;
   const pixels = [];
 
-  // 每隔 2 個像素取樣，保留足夠樣本量
   for (let i = 0; i < imgData.length; i += 8) {
     const r = imgData[i];
     const g = imgData[i + 1];
@@ -317,7 +359,6 @@ function getReticlePixels() {
   return pixels;
 }
 
-// 白平衡校正（取中間 20%-80% 避免邊緣陰影）
 document.getElementById('btnWhite').addEventListener('click', () => {
   const pixels = getReticlePixels();
   if (!pixels || pixels.length === 0) return;
@@ -338,7 +379,6 @@ document.getElementById('btnWhite').addEventListener('click', () => {
     return;
   }
 
-  // 白紙反光率約 88% (對應 sRGB ~230)，於線性光空間計算白平衡係數
   const targetLinear = srgbChannelToLinear(230);
   whiteBalance = {
     kr: targetLinear / Math.max(0.001, srgbChannelToLinear(avgR)),
@@ -346,7 +386,9 @@ document.getElementById('btnWhite').addEventListener('click', () => {
     kb: targetLinear / Math.max(0.001, srgbChannelToLinear(avgB))
   };
 
-  document.getElementById('whiteInfo').innerHTML = `${t('wb_done')}(${Math.round(avgR)}, ${Math.round(avgG)}, ${Math.round(avgB)})`;
+  lastWhiteAvg = { r: Math.round(avgR), g: Math.round(avgG), b: Math.round(avgB) };
+  renderDynamicData();
+
   document.getElementById('btnWhite').classList.add('active');
   document.getElementById('btnBean').disabled = false;
   document.getElementById('btnBean').classList.add('active');
@@ -354,13 +396,11 @@ document.getElementById('btnWhite').addEventListener('click', () => {
   showToast(t('t_wb_ok'));
 });
 
-// 測量整粒熟豆（剔除最暗 35% 豆縫陰影 + 最亮 15% 反光高光）
 document.getElementById('btnBean').addEventListener('click', () => {
   if (!whiteBalance) { showToast(t('t_need_wb')); return; }
   const pixels = getReticlePixels();
   if (!pixels || pixels.length === 0) return;
 
-  // 檢查高光過曝比例
   const glareCount = pixels.filter(p => p.lum > 240).length;
   const glareRatio = glareCount / pixels.length;
 
@@ -387,25 +427,40 @@ document.getElementById('btnBean').addEventListener('click', () => {
   const rawG = sumG / validPixels.length;
   const rawB = sumB / validPixels.length;
 
-  const calLinearR = srgbChannelToLinear(rawR) * whiteBalance.kr;
-  const calLinearG = srgbChannelToLinear(rawG) * whiteBalance.kg;
-  const calLinearB = srgbChannelToLinear(rawB) * whiteBalance.kb;
-
-  const calSrgbR = linearChannelToSrgb(calLinearR);
-  const calSrgbG = linearChannelToSrgb(calLinearG);
-  const calSrgbB = linearChannelToSrgb(calLinearB);
+  const calSrgbR = linearChannelToSrgb(srgbChannelToLinear(rawR) * whiteBalance.kr);
+  const calSrgbG = linearChannelToSrgb(srgbChannelToLinear(rawG) * whiteBalance.kg);
+  const calSrgbB = linearChannelToSrgb(srgbChannelToLinear(rawB) * whiteBalance.kb);
 
   const meanLstar = lstarList.reduce((acc, v) => acc + v, 0) / lstarList.length;
   const variance = lstarList.reduce((acc, v) => acc + Math.pow(v - meanLstar, 2), 0) / lstarList.length;
   const sdLstar = Math.sqrt(variance);
 
   currentLstar = meanLstar.toFixed(1);
+  currentAgtron = estimateAgtron(meanLstar);
   currentSD = sdLstar.toFixed(1);
 
-  document.getElementById('beanInfo').innerHTML =
-    `${t('bean_raw')}(${Math.round(rawR)}, ${Math.round(rawG)}, ${Math.round(rawB)})<br>` +
-    `${t('bean_cal')}(${calSrgbR}, ${calSrgbG}, ${calSrgbB}) ｜ ${t('bean_sd')}±${currentSD}`;
-  document.getElementById('result').textContent = `L* = ${currentLstar}`;
+  lastBeanStats = {
+    rawR: Math.round(rawR),
+    rawG: Math.round(rawG),
+    rawB: Math.round(rawB),
+    calR: calSrgbR,
+    calG: calSrgbG,
+    calB: calSrgbB,
+    lstar: currentLstar
+  };
+
+  document.getElementById('result').textContent = currentLstar;
+  document.getElementById('agtronEst').textContent = `~${currentAgtron}`;
+  document.getElementById('sdVal').textContent = `±${currentSD}`;
+
+  // 更新光譜指針位置 (85 對應最左 0%，15 對應最右 100%)
+  const clampedL = Math.max(15, Math.min(85, meanLstar));
+  const pct = ((85 - clampedL) / 70) * 100;
+  const marker = document.getElementById('spectrumMarker');
+  marker.style.display = 'block';
+  marker.style.left = `${pct}%`;
+
+  renderDynamicData();
 
   statusEl.textContent = t('status_done');
   document.getElementById('btnSave').disabled = false;
@@ -417,7 +472,6 @@ document.getElementById('btnBean').addEventListener('click', () => {
   }
 });
 
-// 儲存紀錄
 document.getElementById('btnSave').addEventListener('click', () => {
   const nameInput = document.getElementById('inputBeanName').value.trim();
   const name = nameInput || (currentLang === 'zh' ? '未命名豆' : 'Unnamed');
@@ -435,6 +489,7 @@ document.getElementById('btnSave').addEventListener('click', () => {
     process: processType,
     dropTemp,
     lstar: currentLstar,
+    agtron: currentAgtron || '-',
     sd: currentSD || '-',
     timestamp
   });
@@ -447,14 +502,13 @@ document.getElementById('btnSave').addEventListener('click', () => {
   document.getElementById('inputDropTemp').value = '';
 });
 
-// 匯出 CSV
 document.getElementById('btnExport').addEventListener('click', () => {
   if (records.length === 0) return;
 
-  let csv = `\uFEFF${t('csv_date')},${t('csv_name')},${t('csv_process')},${t('csv_temp')},${t('csv_lstar')},${t('csv_sd')},${t('csv_time')}\n`;
+  let csv = `\uFEFF${t('csv_date')},${t('csv_name')},${t('csv_process')},${t('csv_temp')},${t('csv_lstar')},${t('csv_agtron')},${t('csv_sd')},${t('csv_time')}\n`;
   records.forEach(r => {
     const safeName = String(r.name).replace(/"/g, '""');
-    csv += `"${r.date}","${safeName}","${r.process}","${r.dropTemp}","${r.lstar}","${r.sd || '-'}","${r.timestamp}"\n`;
+    csv += `"${r.date}","${safeName}","${r.process}","${r.dropTemp}","${r.lstar}","${r.agtron || '-'}","${r.sd || '-'}","${r.timestamp}"\n`;
   });
 
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -466,7 +520,6 @@ document.getElementById('btnExport').addEventListener('click', () => {
   showToast(t('t_exported'));
 });
 
-// 清除紀錄
 document.getElementById('btnClear').addEventListener('click', () => {
   if (records.length === 0) return;
   if (!confirm(t('confirm_clear'))) return;
