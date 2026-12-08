@@ -64,6 +64,7 @@ const i18n = {
     t_exported: "📥 已匯出 CSV",
     t_cleared: "已清除所有本地紀錄",
     confirm_clear: "確定要清除所有已儲存的紀錄嗎？",
+    footer_install_title: "📲 將此工具加入手機主畫面（免 App Store）",
     csv_date: "日期", csv_name: "豆名/產地", csv_process: "處理法", csv_temp: "烘焙完成溫度", csv_lstar: "L*值", csv_agtron: "估算Agtron", csv_sd: "色差SD", csv_time: "測量時間"
   },
   en: {
@@ -130,6 +131,7 @@ const i18n = {
     t_exported: "📥 CSV Exported",
     t_cleared: "All local records cleared.",
     confirm_clear: "Clear all saved records?",
+    footer_install_title: "📲 Add to Home Screen (No App Store needed)",
     csv_date: "Date", csv_name: "Bean/Origin", csv_process: "Process", csv_temp: "Drop Temp", csv_lstar: "L* Value", csv_agtron: "Est. Agtron", csv_sd: "Color SD", csv_time: "Timestamp"
   }
 };
@@ -137,7 +139,6 @@ const i18n = {
 let currentLang = 'zh';
 const STORAGE_KEY = 'greendoor_coffee_lstar_records_v1';
 
-// 狀態暫存，方便切換語言時同步更新動態數值文字
 let lastWhiteAvg = null;
 let lastBeanStats = null;
 
@@ -150,15 +151,13 @@ function getRoastCategoryKey(lstar) {
 }
 
 function estimateAgtron(lstar) {
-  // 對應對照表的線性近似換算
   const est = 1.15 * lstar + 2;
   return Math.max(15, Math.min(100, Math.round(est)));
 }
 
 function renderDynamicData() {
   if (lastWhiteAvg) {
-    document.getElementById('whiteInfo').innerHTML =
-      `${t('wb_done')}(${lastWhiteAvg.r}, ${lastWhiteAvg.g}, ${lastWhiteAvg.b})`;
+    document.getElementById('whiteInfo').innerHTML = `${t('wb_done')}(${lastWhiteAvg.r}, ${lastWhiteAvg.g}, ${lastWhiteAvg.b})`;
   }
   if (lastBeanStats) {
     document.getElementById('beanInfo').innerHTML =
@@ -176,12 +175,8 @@ function setLanguage(lang) {
   document.querySelectorAll('[data-i18n]').forEach(el => {
     const key = el.getAttribute('data-i18n');
     if (i18n[lang][key]) {
-      // SVG 內的 <text> 使用 textContent，一般 HTML 標籤使用 innerHTML
-      if (el instanceof SVGElement) {
-        el.textContent = i18n[lang][key];
-      } else {
-        el.innerHTML = i18n[lang][key];
-      }
+      if (el instanceof SVGElement) el.textContent = i18n[lang][key];
+      else el.innerHTML = i18n[lang][key];
     }
   });
 
@@ -224,14 +219,10 @@ let records = [];
 try {
   const saved = localStorage.getItem(STORAGE_KEY);
   if (saved) records = JSON.parse(saved);
-} catch (e) {
-  records = [];
-}
+} catch (e) { records = []; }
 
 function saveToStorage() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
-  } catch (e) {}
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(records)); } catch (e) {}
 }
 
 function showToast(msg) {
@@ -270,9 +261,7 @@ document.getElementById('btnCamera').addEventListener('click', async () => {
     videoTrack = stream.getVideoTracks()[0];
     if (videoTrack && typeof videoTrack.getCapabilities === 'function') {
       const caps = videoTrack.getCapabilities();
-      if (caps.torch) {
-        document.getElementById('btnTorch').style.display = 'inline-block';
-      }
+      if (caps.torch) document.getElementById('btnTorch').style.display = 'inline-block';
     }
 
     statusEl.textContent = t('status_cam_ready');
@@ -291,9 +280,7 @@ document.getElementById('btnTorch').addEventListener('click', async () => {
     torchOn = !torchOn;
     await videoTrack.applyConstraints({ advanced: [{ torch: torchOn }] });
     document.getElementById('btnTorch').classList.toggle('torch-on', torchOn);
-  } catch (e) {
-    torchOn = false;
-  }
+  } catch (e) { torchOn = false; }
 });
 
 function srgbChannelToLinear(c) {
@@ -318,23 +305,14 @@ function getReticlePixels() {
   if (!vw || !vh) { showToast(t('t_wait')); return null; }
 
   const container = document.getElementById('camera-container');
-  const cw = container.clientWidth;
-  const ch = container.clientHeight;
-
-  const videoRatio = vw / vh;
-  const containerRatio = cw / ch;
+  const cw = container.clientWidth, ch = container.clientHeight;
+  const videoRatio = vw / vh, containerRatio = cw / ch;
   let drawW, drawH, offsetX, offsetY;
 
   if (videoRatio > containerRatio) {
-    drawH = vh;
-    drawW = vh * containerRatio;
-    offsetX = (vw - drawW) / 2;
-    offsetY = 0;
+    drawH = vh; drawW = vh * containerRatio; offsetX = (vw - drawW) / 2; offsetY = 0;
   } else {
-    drawW = vw;
-    drawH = vw / containerRatio;
-    offsetX = 0;
-    offsetY = (vh - drawH) / 2;
+    drawW = vw; drawH = vw / containerRatio; offsetX = 0; offsetY = (vh - drawH) / 2;
   }
 
   const rx = Math.floor(offsetX + drawW * 0.27);
@@ -342,17 +320,14 @@ function getReticlePixels() {
   const rw = Math.floor(drawW * 0.46);
   const rh = Math.floor(drawH * 0.34);
 
-  canvas.width = vw;
-  canvas.height = vh;
+  canvas.width = vw; canvas.height = vh;
   ctx.drawImage(video, 0, 0, vw, vh);
 
   const imgData = ctx.getImageData(rx, ry, rw, rh).data;
   const pixels = [];
 
   for (let i = 0; i < imgData.length; i += 8) {
-    const r = imgData[i];
-    const g = imgData[i + 1];
-    const b = imgData[i + 2];
+    const r = imgData[i], g = imgData[i + 1], b = imgData[i + 2];
     const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
     pixels.push({ r, g, b, lum });
   }
@@ -364,20 +339,14 @@ document.getElementById('btnWhite').addEventListener('click', () => {
   if (!pixels || pixels.length === 0) return;
 
   pixels.sort((a, b) => a.lum - b.lum);
-  const start = Math.floor(pixels.length * 0.2);
-  const end = Math.floor(pixels.length * 0.8);
+  const start = Math.floor(pixels.length * 0.2), end = Math.floor(pixels.length * 0.8);
   const slice = pixels.slice(start, end);
 
   let sumR = 0, sumG = 0, sumB = 0;
   slice.forEach(p => { sumR += p.r; sumG += p.g; sumB += p.b; });
-  const avgR = sumR / slice.length;
-  const avgG = sumG / slice.length;
-  const avgB = sumB / slice.length;
+  const avgR = sumR / slice.length, avgG = sumG / slice.length, avgB = sumB / slice.length;
 
-  if (avgR > 248 && avgG > 248 && avgB > 248) {
-    showToast(t('t_over'));
-    return;
-  }
+  if (avgR > 248 && avgG > 248 && avgB > 248) { showToast(t('t_over')); return; }
 
   const targetLinear = srgbChannelToLinear(230);
   whiteBalance = {
@@ -405,28 +374,21 @@ document.getElementById('btnBean').addEventListener('click', () => {
   const glareRatio = glareCount / pixels.length;
 
   pixels.sort((a, b) => a.lum - b.lum);
-  const start = Math.floor(pixels.length * 0.35);
-  const end = Math.floor(pixels.length * 0.85);
+  const start = Math.floor(pixels.length * 0.35), end = Math.floor(pixels.length * 0.85);
   const validPixels = pixels.slice(start, end);
 
   let sumR = 0, sumG = 0, sumB = 0;
   const lstarList = [];
 
   validPixels.forEach(p => {
-    sumR += p.r;
-    sumG += p.g;
-    sumB += p.b;
-
+    sumR += p.r; sumG += p.g; sumB += p.b;
     const lr = srgbChannelToLinear(p.r) * whiteBalance.kr;
     const lg = srgbChannelToLinear(p.g) * whiteBalance.kg;
     const lb = srgbChannelToLinear(p.b) * whiteBalance.kb;
     lstarList.push(linearRgbToLstar(lr, lg, lb));
   });
 
-  const rawR = sumR / validPixels.length;
-  const rawG = sumG / validPixels.length;
-  const rawB = sumB / validPixels.length;
-
+  const rawR = sumR / validPixels.length, rawG = sumG / validPixels.length, rawB = sumB / validPixels.length;
   const calSrgbR = linearChannelToSrgb(srgbChannelToLinear(rawR) * whiteBalance.kr);
   const calSrgbG = linearChannelToSrgb(srgbChannelToLinear(rawG) * whiteBalance.kg);
   const calSrgbB = linearChannelToSrgb(srgbChannelToLinear(rawB) * whiteBalance.kb);
@@ -440,12 +402,8 @@ document.getElementById('btnBean').addEventListener('click', () => {
   currentSD = sdLstar.toFixed(1);
 
   lastBeanStats = {
-    rawR: Math.round(rawR),
-    rawG: Math.round(rawG),
-    rawB: Math.round(rawB),
-    calR: calSrgbR,
-    calG: calSrgbG,
-    calB: calSrgbB,
+    rawR: Math.round(rawR), rawG: Math.round(rawG), rawB: Math.round(rawB),
+    calR: calSrgbR, calG: calSrgbG, calB: calSrgbB,
     lstar: currentLstar
   };
 
@@ -453,7 +411,6 @@ document.getElementById('btnBean').addEventListener('click', () => {
   document.getElementById('agtronEst').textContent = `~${currentAgtron}`;
   document.getElementById('sdVal').textContent = `±${currentSD}`;
 
-  // 更新光譜指針位置 (85 對應最左 0%，15 對應最右 100%)
   const clampedL = Math.max(15, Math.min(85, meanLstar));
   const pct = ((85 - clampedL) / 70) * 100;
   const marker = document.getElementById('spectrumMarker');
@@ -465,11 +422,8 @@ document.getElementById('btnBean').addEventListener('click', () => {
   statusEl.textContent = t('status_done');
   document.getElementById('btnSave').disabled = false;
 
-  if (glareRatio > 0.15) {
-    showToast(t('t_bean_glare'));
-  } else {
-    showToast(t('t_measured'));
-  }
+  if (glareRatio > 0.15) showToast(t('t_bean_glare'));
+  else showToast(t('t_measured'));
 });
 
 document.getElementById('btnSave').addEventListener('click', () => {
@@ -484,14 +438,8 @@ document.getElementById('btnSave').addEventListener('click', () => {
   const timestamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
 
   records.push({
-    date,
-    name,
-    process: processType,
-    dropTemp,
-    lstar: currentLstar,
-    agtron: currentAgtron || '-',
-    sd: currentSD || '-',
-    timestamp
+    date, name, process: processType, dropTemp,
+    lstar: currentLstar, agtron: currentAgtron || '-', sd: currentSD || '-', timestamp
   });
 
   saveToStorage();
@@ -527,4 +475,44 @@ document.getElementById('btnClear').addEventListener('click', () => {
   saveToStorage();
   updateRecordUI();
   showToast(t('t_cleared'));
+});
+
+// ================= PWA 註冊與安裝邏輯 =================
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(err => console.log('SW fail:', err));
+  });
+}
+
+let deferredPrompt;
+const btnInstall = document.getElementById('btnInstall');
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+if (!isStandalone) {
+  if (isIOS) {
+    btnInstall.style.display = 'block';
+    btnInstall.textContent = '📲 加入 iPhone 主畫面';
+    btnInstall.addEventListener('click', () => {
+      document.getElementById('installModal').style.display = 'flex';
+    });
+  } else {
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      btnInstall.style.display = 'block';
+    });
+
+    btnInstall.addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      if (outcome === 'accepted') btnInstall.style.display = 'none';
+      deferredPrompt = null;
+    });
+  }
+}
+
+window.addEventListener('appinstalled', () => {
+  btnInstall.style.display = 'none';
 });
