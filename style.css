@@ -13,7 +13,6 @@ body {
   margin: 0; padding: 0; background: var(--bg); color: var(--text); overflow-x: hidden;
 }
 
-/* 頂部狀態列 */
 #top-bar {
   position: sticky; top: 0; background: rgba(13, 15, 18, 0.92); backdrop-filter: blur(10px);
   padding: 10px 16px; z-index: 10; border-bottom: 1px solid var(--border);
@@ -28,30 +27,27 @@ body {
 }
 #lang-toggle:active { background: #2d3440; }
 
-/* 相機預覽區 */
 #camera-container {
   position: relative; width: 100%; height: 44vh; background: #000; overflow: hidden;
   display: flex; justify-content: center; align-items: center; border-bottom: 1px solid var(--border);
 }
-video { width: 100%; height: 100%; object-fit: cover; }
+video { width: 100%; height: 100%; object-fit: cover; transition: transform 0.2s ease; }
 #reticle {
   position: absolute; width: 46%; height: 34%; border: 1.5px dashed rgba(0, 230, 118, 0.75);
-  border-radius: 6px; pointer-events: none; box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.35);
+  border-radius: 6px; pointer-events: none; box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.35); z-index: 2;
 }
 
 .camera-controls {
   position: absolute; bottom: 14px; left: 0; width: 100%; display: flex;
-  justify-content: center; gap: 8px; align-items: center; padding: 0 12px; box-sizing: border-box;
+  justify-content: center; gap: 8px; align-items: center; padding: 0 12px; box-sizing: border-box; z-index: 5;
 }
 .cam-btn {
   padding: 10px 15px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.18);
   font-size: 14px; font-weight: 600; color: #fff; background: rgba(22, 26, 32, 0.85);
-  backdrop-filter: blur(6px); transition: 0.2s;
+  backdrop-filter: blur(6px); transition: 0.2s; cursor: pointer;
 }
 .cam-btn:active { transform: scale(0.97); }
-.cam-btn.active {
-  background: var(--accent); color: #09120d; border-color: var(--accent); box-shadow: 0 0 14px rgba(0, 230, 118, 0.4);
-}
+.cam-btn.active { background: var(--accent); color: #09120d; border-color: var(--accent); box-shadow: 0 0 14px rgba(0, 230, 118, 0.4); }
 .cam-btn.torch-on { background: #ffab40; color: #121212; border-color: #ffab40; }
 .cam-btn:disabled { opacity: 0.4; }
 
@@ -120,14 +116,12 @@ th { color: var(--muted); font-weight: 600; }
 }
 #toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
 
-/* Modal */
 #installModal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 2000; justify-content: center; align-items: center; }
 #installModal .modal-content { background: var(--card); border-radius: 12px; padding: 24px; width: 80%; max-width: 320px; text-align: center; border: 1px solid var(--border); }
 #installModal h3 { margin-top: 0; color: var(--accent); }
 #installModal p { font-size: 14px; color: var(--text); line-height: 1.6; }
 #installModal button { margin-top: 15px; padding: 10px 20px; background: var(--accent); color: #000; border: none; border-radius: 8px; font-weight: bold; width: 100%; }
 
-/* Footer */
 .app-footer { margin-top: 30px; padding: 20px 16px 30px; background: #101318; border-top: 1px solid var(--border); text-align: center; }
 .footer-title { font-size: 14px; font-weight: bold; color: var(--accent); margin-bottom: 16px; }
 .install-guide-grid { display: flex; flex-direction: column; gap: 12px; text-align: left; }
@@ -137,7 +131,6 @@ th { color: var(--muted); font-weight: 600; }
 .install-steps b { color: var(--text); }
 .footer-copyright { margin-top: 20px; font-size: 12px; color: #555; }
 
-/* CSS Icons */
 .icon-share, .icon-plus, .icon-dots { display: inline-block; vertical-align: middle; margin-left: 4px; }
 .icon-share { width: 12px; height: 14px; border: 1.5px solid var(--muted); border-top: none; position: relative; }
 .icon-share::before { content: '↑'; position: absolute; top: -10px; left: -1px; font-size: 12px; color: var(--muted); font-weight: bold; }
