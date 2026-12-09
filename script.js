@@ -5,7 +5,7 @@ const i18n = {
     status_init: "請點擊下方開啟鏡頭",
     status_req_perm: "要求鏡頭權限中…",
     status_cam_ready: "✅ 鏡頭已開啟，請先對準白紙",
-    status_wb_ready: "✅ 白平衡完成，請對準樣本",
+    status_wb_ready: "✅ 白平衡完成，請選擇樣本類型並測量",
     status_done: "✅ 測量完成，可儲存紀錄",
     status_fail: "❌ 失敗：",
     btn_camera: "📷 開啟鏡頭",
@@ -26,7 +26,7 @@ const i18n = {
     guide_li1: "<b>箱頂開孔：</b>開約 3.5 × 2.5 cm 孔，確保鏡頭與閃光燈同時無遮擋。",
     guide_li2: "<b>光線調節：</b>控制中心長按手電筒調至<b>第 1–2 格（低亮度）</b>，並在閃光燈貼一層霧面膠帶柔光，避免油光過曝。",
     guide_li3: "<b>同平面校準：</b>先放白紙按「白平衡」，再原位換上樣本按「測量」。",
-    hint_shadow: "💡 已自動剔除 35% 陰影與 15% 反光，僅計算表面有效像素。",
+    hint_shadow: "💡 已自動剔除陰影與反光，僅計算表面有效像素。",
     wb_uncorrected: "白平衡：未校正",
     wb_done: "白平衡校正：<span class='highlight'>完成</span> ｜ 白紙基準 RGB=",
     bean_unmeasured: "樣本數據：未測量",
@@ -76,7 +76,7 @@ const i18n = {
     status_init: "Click below to start camera",
     status_req_perm: "Requesting camera permission...",
     status_cam_ready: "✅ Camera ready. Point at white paper.",
-    status_wb_ready: "✅ White balance done. Point at sample.",
+    status_wb_ready: "✅ White balance done. Select sample & measure.",
     status_done: "✅ Measurement done. You can save.",
     status_fail: "❌ Failed: ",
     btn_camera: "📷 Start Camera",
@@ -97,7 +97,7 @@ const i18n = {
     guide_li1: "<b>Top Cutout:</b> Cut a ~3.5 × 2.5 cm hole so both lens and flash are unobstructed.",
     guide_li2: "<b>Lighting:</b> Long-press flashlight in Control Center to <b>Level 1–2 (Low)</b>, and diffuse flash with matte tape to prevent oil glare.",
     guide_li3: "<b>Same Plane Calibration:</b> Calibrate on white paper first, then swap in sample at the exact same spot.",
-    hint_shadow: "💡 Auto-excludes 35% shadows & 15% glare highlights, sampling only valid surface pixels.",
+    hint_shadow: "💡 Auto-excludes shadows & glare highlights, sampling only valid surface pixels.",
     wb_uncorrected: "White Balance: Uncorrected",
     wb_done: "White Balance: <span class='highlight'>Done</span> ｜ Ref RGB=",
     bean_unmeasured: "Sample Data: Unmeasured",
@@ -146,6 +146,7 @@ const i18n = {
 
 let currentLang = 'zh';
 const STORAGE_KEY = 'greendoor_coffee_lstar_records_v1';
+let currentSampleType = 'Bean'; // 全域變數紀錄而家揀緊豆定粉
 
 let lastWhiteAvg = null;
 let lastBeanStats = null;
@@ -192,6 +193,20 @@ function setLanguage(lang) {
     const key = el.getAttribute('data-i18n-placeholder');
     if (i18n[lang][key]) el.placeholder = i18n[lang][key];
   });
+
+  // 更新轉盤按鈕文字
+  const btnBeanType = document.querySelector('.segment-btn[data-type="Bean"]');
+  const btnGroundType = document.querySelector('.segment-btn[data-type="Grinded"]');
+  if (btnBeanType) btnBeanType.textContent = lang === 'zh' ? '🫘 原豆' : '🫘 Bean';
+  if (btnGroundType) btnGroundType.textContent = lang === 'zh' ? '☕ 咖啡粉' : '☕ Ground';
+
+  // 更新測量按鈕文字
+  const btnBean = document.getElementById('btnBean');
+  if (currentSampleType === 'Bean') {
+    btnBean.innerHTML = lang === 'zh' ? '🫘 測量原豆' : '🫘 Measure Bean';
+  } else {
+    btnBean.innerHTML = lang === 'zh' ? '☕ 測量咖啡粉' : '☕ Measure Ground';
+  }
 
   renderDynamicData();
   updateRecordUI();
@@ -251,6 +266,34 @@ function updateRecordUI() {
 document.getElementById('inputRoastDate').valueAsDate = new Date();
 updateRecordUI();
 
+// 切換轉盤邏輯
+window.setSampleType = function(type) {
+  currentSampleType = type;
+  const control = document.getElementById('sampleToggle');
+  const btns = document.querySelectorAll('.segment-btn');
+
+  if (type === 'Grinded') {
+    control.classList.add('is-ground');
+    btns[0].classList.remove('active');
+    btns[1].classList.add('active');
+  } else {
+    control.classList.remove('is-ground');
+    btns[0].classList.add('active');
+    btns[1].classList.remove('active');
+  }
+
+  const btnBean = document.getElementById('btnBean');
+  if (currentLang === 'zh') {
+    btnBean.innerHTML = type === 'Bean' ? '🫘 測量原豆' : '☕ 測量咖啡粉';
+  } else {
+    btnBean.innerHTML = type === 'Bean' ? '🫘 Measure Bean' : '☕ Measure Ground';
+  }
+
+  if (whiteBalance) {
+    statusEl.textContent = t('status_wb_ready');
+  }
+};
+
 document.getElementById('btnCamera').addEventListener('click', async () => {
   const btn = document.getElementById('btnCamera');
   btn.disabled = true;
@@ -292,7 +335,6 @@ document.getElementById('btnTorch').addEventListener('click', async () => {
   } catch (e) { torchOn = false; }
 });
 
-// 數碼變焦功能
 const btnZoom = document.getElementById('btnZoom');
 btnZoom.addEventListener('click', async () => {
   if (!videoTrack) return;
@@ -407,7 +449,13 @@ document.getElementById('btnBean').addEventListener('click', () => {
   const glareRatio = glareCount / pixels.length;
 
   pixels.sort((a, b) => a.lum - b.lum);
-  const start = Math.floor(pixels.length * 0.35), end = Math.floor(pixels.length * 0.85);
+
+  // 根據 currentSampleType 決定剔除比例
+  let lowerCut = currentSampleType === 'Bean' ? 0.35 : 0.10;
+  let upperCut = currentSampleType === 'Bean' ? 0.85 : 0.90;
+
+  const start = Math.floor(pixels.length * lowerCut);
+  const end = Math.floor(pixels.length * upperCut);
   const validPixels = pixels.slice(start, end);
 
   let sumR = 0, sumG = 0, sumB = 0;
@@ -465,7 +513,7 @@ document.getElementById('btnSave').addEventListener('click', () => {
   const date = document.getElementById('inputRoastDate').value || '-';
   const processType = document.getElementById('inputProcess').value;
   const dropTemp = document.getElementById('inputDropTemp').value || '-';
-  const sampleType = document.getElementById('inputSampleType').value;
+  const sampleType = currentSampleType;
 
   const now = new Date();
   const pad = n => String(n).padStart(2, '0');

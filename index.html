@@ -28,7 +28,16 @@
 <div id="camera-container">
   <video id="preview" autoplay muted playsinline webkit-playsinline></video>
   <div id="reticle"></div>
+
+  <!-- 相機轉盤切換器 -->
+  <div class="segmented-control" id="sampleToggle">
+    <div class="segmented-slider" id="segSlider"></div>
+    <button class="segment-btn active" data-type="Bean" onclick="setSampleType('Bean')">🫘 原豆</button>
+    <button class="segment-btn" data-type="Grinded" onclick="setSampleType('Grinded')">☕ 咖啡粉</button>
+  </div>
+
   <button id="btnZoom" class="cam-btn" style="position: absolute; top: 16px; right: 16px; padding: 8px 12px; font-size: 14px; z-index: 5;">1x</button>
+
   <div class="camera-controls">
     <button id="btnTorch" class="cam-btn" data-i18n="btn_torch" style="display:none;">🔦 補光</button>
     <button id="btnWhite" class="cam-btn" data-i18n="btn_white" disabled>📄 白平衡</button>
@@ -64,51 +73,13 @@
       <div id="whiteInfo" data-i18n="wb_uncorrected">白平衡：未校正</div>
       <div id="beanInfo" data-i18n="bean_unmeasured">樣本數據：未測量</div>
     </div>
-    <div class="hint-text" data-i18n="hint_shadow">💡 已自動剔除 35% 陰影與 15% 反光，僅計算表面有效像素。</div>
+    <div class="hint-text" data-i18n="hint_shadow">💡 已自動剔除陰影與反光，僅計算表面有效像素。</div>
   </div>
 
   <details class="card guide-details">
     <summary class="guide-summary" data-i18n="guide_title">📦 暗盒製作與拍攝圖解（點擊展開）</summary>
     <div class="guide-content">
       <p class="guide-desc" data-i18n="guide_intro">固定光線與距離是準確測量的關鍵：</p>
-      <div class="svg-grid">
-        <div class="svg-box">
-          <svg viewBox="0 0 300 215" width="100%">
-            <rect x="45" y="48" width="210" height="142" fill="#14171a" stroke="#4a5568" stroke-width="2" rx="4"/>
-            <rect x="105" y="45" width="90" height="8" fill="#0d0f12"/>
-            <rect x="85" y="28" width="130" height="16" rx="4" fill="#2d3748" stroke="#a0aec0" stroke-width="1.5"/>
-            <circle cx="132" cy="44" r="4" fill="#00E676"/><circle cx="165" cy="44" r="4" fill="#FFC107"/>
-            <rect x="157" y="48" width="16" height="4" fill="#fff" opacity="0.85"/>
-            <polygon points="165,52 95,172 225,172" fill="#FFC107" opacity="0.1"/>
-            <line x1="25" y1="48" x2="25" y2="188" stroke="#00E676" stroke-width="1.5" stroke-dasharray="3,3"/>
-            <text x="6" y="115" fill="#00E676" font-size="10" font-family="monospace">15-20</text>
-            <text x="12" y="127" fill="#00E676" font-size="10" font-family="monospace">cm</text>
-            <ellipse cx="95" cy="182" rx="10" ry="5" fill="#6D4C41"/><ellipse cx="117" cy="182" rx="10" ry="5" fill="#5D4037"/>
-            <ellipse cx="139" cy="182" rx="10" ry="5" fill="#6D4C41"/><ellipse cx="161" cy="182" rx="10" ry="5" fill="#5D4037"/>
-            <ellipse cx="183" cy="182" rx="10" ry="5" fill="#6D4C41"/><ellipse cx="205" cy="182" rx="10" ry="5" fill="#5D4037"/>
-            <text x="150" y="18" fill="#e2e8f0" font-size="11" text-anchor="middle" font-family="sans-serif" data-i18n="svg_top_label">iPhone (鏡頭 + 閃光燈同時露出)</text>
-            <text x="222" y="66" fill="#FFC107" font-size="10" text-anchor="middle" font-family="sans-serif" data-i18n="svg_diffuser">霧面膠帶柔光</text>
-            <text x="150" y="206" fill="#a0aec0" font-size="11" text-anchor="middle" font-family="sans-serif" data-i18n="svg_bottom_label">樣本平鋪單層、鋪滿取樣框</text>
-          </svg>
-        </div>
-        <div class="svg-box">
-          <svg viewBox="0 0 300 135" width="100%">
-            <rect x="15" y="26" width="120" height="80" rx="6" fill="#1a1e24" stroke="#00E676" stroke-width="1.5"/>
-            <text x="75" y="17" fill="#00E676" font-size="11" font-weight="bold" text-anchor="middle" font-family="sans-serif" data-i18n="svg_good">✓ 單層緊密鋪滿</text>
-            <g fill="#6D4C41" stroke="#3E2723" stroke-width="1">
-              <ellipse cx="40" cy="46" rx="12" ry="8"/><ellipse cx="66" cy="46" rx="12" ry="8"/><ellipse cx="92" cy="46" rx="12" ry="8"/><ellipse cx="114" cy="46" rx="10" ry="8"/>
-              <ellipse cx="38" cy="66" rx="12" ry="8"/><ellipse cx="64" cy="66" rx="12" ry="8"/><ellipse cx="90" cy="66" rx="12" ry="8"/><ellipse cx="114" cy="66" rx="10" ry="8"/>
-              <ellipse cx="40" cy="86" rx="12" ry="8"/><ellipse cx="66" cy="86" rx="12" ry="8"/><ellipse cx="92" cy="86" rx="12" ry="8"/><ellipse cx="114" cy="86" rx="10" ry="8"/>
-            </g>
-            <rect x="165" y="26" width="120" height="80" rx="6" fill="#1a1e24" stroke="#FF5252" stroke-width="1.5"/>
-            <text x="225" y="17" fill="#FF5252" font-size="11" font-weight="bold" text-anchor="middle" font-family="sans-serif" data-i18n="svg_bad">✗ 過疏露底 / 堆疊</text>
-            <g fill="#6D4C41" stroke="#3E2723" stroke-width="1">
-              <ellipse cx="195" cy="51" rx="11" ry="7"/><ellipse cx="250" cy="76" rx="11" ry="7"/><ellipse cx="215" cy="83" rx="11" ry="7"/>
-            </g>
-            <text x="150" y="125" fill="#a0aec0" font-size="10" text-anchor="middle" font-family="sans-serif" data-i18n="svg_compare_note">露白會拉高 L*；堆疊會產生深陰影</text>
-          </svg>
-        </div>
-      </div>
       <ul class="guide-list">
         <li data-i18n="guide_li1"><b>箱頂開孔：</b>開約 3.5 × 2.5 cm 孔，確保鏡頭與閃光燈同時無遮擋。</li>
         <li data-i18n="guide_li2"><b>光線調節：</b>控制中心長按手電筒調至<b>第 1–2 格（低亮度）</b>，並在閃光燈貼一層霧面膠帶柔光，避免油光過曝。</li>
@@ -117,7 +88,6 @@
     </div>
   </details>
 
-  <!-- 儲存表單：已加入樣本類型 -->
   <div class="card">
     <div class="card-header">
       <span class="card-label" data-i18n="save_title">📝 儲存測量記錄</span>
@@ -126,15 +96,6 @@
       <div class="form-group">
         <label data-i18n="label_name">豆名 / 產地</label>
         <input type="text" id="inputBeanName" data-i18n-placeholder="ph_name" placeholder="例：耶加雪菲">
-      </div>
-
-      <!-- 這裡就是新增的樣本類型 -->
-      <div class="form-group">
-        <label data-i18n="label_sample">樣本類型</label>
-        <select id="inputSampleType">
-          <option value="Bean" data-i18n="opt_bean">原豆 (Whole Bean)</option>
-          <option value="Grinded" data-i18n="opt_grinded">咖啡粉 (Ground)</option>
-        </select>
       </div>
 
       <div class="form-group">
