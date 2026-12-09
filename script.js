@@ -5,36 +5,39 @@ const i18n = {
     status_init: "請點擊下方開啟鏡頭",
     status_req_perm: "要求鏡頭權限中…",
     status_cam_ready: "✅ 鏡頭已開啟，請先對準白紙",
-    status_wb_ready: "✅ 白平衡完成，請對準咖啡豆",
+    status_wb_ready: "✅ 白平衡完成，請對準樣本",
     status_done: "✅ 測量完成，可儲存紀錄",
     status_fail: "❌ 失敗：",
     btn_camera: "📷 開啟鏡頭",
     btn_torch: "🔦 補光",
     btn_white: "📄 白平衡",
-    btn_bean: "🫘 測量豆",
+    btn_bean: "🫘 測量",
     live_data: "ANALYZER OUTPUT / 實時分析",
     roast_wait: "等待測量",
     label_sd: "均勻度 SD",
     guide_title: "📦 暗盒製作與拍攝圖解（點擊展開）",
-    guide_intro: "固定光線與距離是準確測量整粒熟豆的關鍵：",
+    guide_intro: "固定光線與距離是準確測量的關鍵：",
     svg_top_label: "iPhone (鏡頭 + 閃光燈同時露出)",
     svg_diffuser: "霧面膠帶柔光",
-    svg_bottom_label: "熟豆平鋪單層、鋪滿取樣框",
+    svg_bottom_label: "樣本平鋪單層、鋪滿取樣框",
     svg_good: "✓ 單層緊密鋪滿",
     svg_bad: "✗ 過疏露底 / 堆疊",
     svg_compare_note: "露白會拉高 L*；堆疊會產生深陰影",
     guide_li1: "<b>箱頂開孔：</b>開約 3.5 × 2.5 cm 孔，確保鏡頭與閃光燈同時無遮擋。",
-    guide_li2: "<b>iPhone 補光調節：</b>控制中心長按手電筒調至<b>第 1–2 格（低亮度）</b>，並在閃光燈貼一層霧面膠帶柔光，避免豆面油光過曝。",
-    guide_li3: "<b>同平面校準：</b>先放白紙按「白平衡」，再原位換上熟豆按「測量豆」。",
-    hint_shadow: "💡 已自動剔除 35% 豆縫陰影與 15% 反光點，僅計算豆身表面有效像素。",
+    guide_li2: "<b>光線調節：</b>控制中心長按手電筒調至<b>第 1–2 格（低亮度）</b>，並在閃光燈貼一層霧面膠帶柔光，避免油光過曝。",
+    guide_li3: "<b>同平面校準：</b>先放白紙按「白平衡」，再原位換上樣本按「測量」。",
+    hint_shadow: "💡 已自動剔除 35% 陰影與 15% 反光，僅計算表面有效像素。",
     wb_uncorrected: "白平衡：未校正",
     wb_done: "白平衡校正：<span class='highlight'>完成</span> ｜ 白紙基準 RGB=",
-    bean_unmeasured: "豆數據：未測量",
-    bean_raw: "豆身有效 RGB=",
+    bean_unmeasured: "樣本數據：未測量",
+    bean_raw: "有效 RGB=",
     bean_cal: "校正 RGB=",
     save_title: "📝 儲存測量記錄",
     label_name: "豆名 / 產地",
     ph_name: "例：耶加雪菲",
+    label_sample: "樣本類型",
+    opt_bean: "原豆 (Whole Bean)",
+    opt_grinded: "咖啡粉 (Ground)",
     label_process: "處理法 (影響表面質地)",
     opt_washed: "水洗 (Washed)",
     opt_natural: "日曬 (Natural)",
@@ -63,27 +66,28 @@ const i18n = {
     t_saved: "已儲存：{name}",
     t_exported: "📥 已匯出 CSV",
     t_cleared: "已清除所有本地紀錄",
+    t_copied: "🔗 網址已複製，請貼上 Safari 打開並加入主畫面",
     confirm_clear: "確定要清除所有已儲存的紀錄嗎？",
     footer_install_title: "📲 將此工具加入手機主畫面（免 App Store）",
-    csv_date: "日期", csv_name: "豆名/產地", csv_process: "處理法", csv_temp: "烘焙完成溫度", csv_lstar: "L*值", csv_agtron: "估算Agtron", csv_sd: "色差SD", csv_time: "測量時間"
+    csv_date: "日期", csv_name: "豆名/產地", csv_sample: "樣本類型", csv_process: "處理法", csv_temp: "烘焙完成溫度", csv_lstar: "L*值", csv_agtron: "估算Agtron", csv_sd: "色差SD", csv_time: "測量時間"
   },
   en: {
     app_title: "Coffee Color Meter",
     status_init: "Click below to start camera",
     status_req_perm: "Requesting camera permission...",
     status_cam_ready: "✅ Camera ready. Point at white paper.",
-    status_wb_ready: "✅ White balance done. Point at beans.",
+    status_wb_ready: "✅ White balance done. Point at sample.",
     status_done: "✅ Measurement done. You can save.",
     status_fail: "❌ Failed: ",
     btn_camera: "📷 Start Camera",
     btn_torch: "🔦 Torch",
     btn_white: "📄 White Balance",
-    btn_bean: "🫘 Measure Bean",
+    btn_bean: "🫘 Measure",
     live_data: "ANALYZER OUTPUT",
     roast_wait: "READY",
     label_sd: "UNIFORMITY SD",
     guide_title: "📦 Light Box & Lighting Guide (Tap to expand)",
-    guide_intro: "Consistent lighting and distance are essential for whole bean accuracy:",
+    guide_intro: "Consistent lighting and distance are essential for accuracy:",
     svg_top_label: "iPhone (Expose both lens & flash)",
     svg_diffuser: "Matte tape diffuser",
     svg_bottom_label: "Single flat layer filling reticle",
@@ -91,17 +95,20 @@ const i18n = {
     svg_bad: "✗ Sparse / Stacked",
     svg_compare_note: "Gaps raise L*; stacking casts deep shadows",
     guide_li1: "<b>Top Cutout:</b> Cut a ~3.5 × 2.5 cm hole so both lens and flash are unobstructed.",
-    guide_li2: "<b>iPhone Torch Brightness:</b> Long-press flashlight in Control Center to <b>Level 1–2 (Low)</b>, and diffuse flash with matte tape to prevent oil glare.",
-    guide_li3: "<b>Same Plane Calibration:</b> Calibrate on white paper first, then swap in whole beans at the exact same spot.",
-    hint_shadow: "💡 Auto-excludes 35% shadow gaps & 15% glare highlights, sampling only bean surface.",
+    guide_li2: "<b>Lighting:</b> Long-press flashlight in Control Center to <b>Level 1–2 (Low)</b>, and diffuse flash with matte tape to prevent oil glare.",
+    guide_li3: "<b>Same Plane Calibration:</b> Calibrate on white paper first, then swap in sample at the exact same spot.",
+    hint_shadow: "💡 Auto-excludes 35% shadows & 15% glare highlights, sampling only valid surface pixels.",
     wb_uncorrected: "White Balance: Uncorrected",
     wb_done: "White Balance: <span class='highlight'>Done</span> ｜ Ref RGB=",
-    bean_unmeasured: "Bean Data: Unmeasured",
-    bean_raw: "Surface RGB=",
+    bean_unmeasured: "Sample Data: Unmeasured",
+    bean_raw: "Valid RGB=",
     bean_cal: "Calibrated RGB=",
     save_title: "📝 Save Record",
     label_name: "Bean Name / Origin",
     ph_name: "e.g., Yirgacheffe",
+    label_sample: "Sample Type",
+    opt_bean: "Whole Bean",
+    opt_grinded: "Ground",
     label_process: "Process (Affects texture)",
     opt_washed: "Washed",
     opt_natural: "Natural",
@@ -130,9 +137,10 @@ const i18n = {
     t_saved: "Saved: {name}",
     t_exported: "📥 CSV Exported",
     t_cleared: "All local records cleared.",
+    t_copied: "🔗 URL copied! Paste in Safari to add to Home Screen.",
     confirm_clear: "Clear all saved records?",
     footer_install_title: "📲 Add to Home Screen (No App Store needed)",
-    csv_date: "Date", csv_name: "Bean/Origin", csv_process: "Process", csv_temp: "Drop Temp", csv_lstar: "L* Value", csv_agtron: "Est. Agtron", csv_sd: "Color SD", csv_time: "Timestamp"
+    csv_date: "Date", csv_name: "Bean/Origin", csv_sample: "Sample Type", csv_process: "Process", csv_temp: "Drop Temp", csv_lstar: "L* Value", csv_agtron: "Est. Agtron", csv_sd: "Color SD", csv_time: "Timestamp"
   }
 };
 
@@ -215,6 +223,7 @@ let currentLstar = null;
 let currentAgtron = null;
 let currentSD = null;
 let records = [];
+let currentZoom = 1;
 
 try {
   const saved = localStorage.getItem(STORAGE_KEY);
@@ -281,6 +290,30 @@ document.getElementById('btnTorch').addEventListener('click', async () => {
     await videoTrack.applyConstraints({ advanced: [{ torch: torchOn }] });
     document.getElementById('btnTorch').classList.toggle('torch-on', torchOn);
   } catch (e) { torchOn = false; }
+});
+
+// 數碼變焦功能
+const btnZoom = document.getElementById('btnZoom');
+btnZoom.addEventListener('click', async () => {
+  if (!videoTrack) return;
+  currentZoom = currentZoom === 1 ? 2 : 1;
+
+  try {
+    const caps = videoTrack.getCapabilities();
+    if (caps.zoom) {
+      await videoTrack.applyConstraints({ advanced: [{ zoom: currentZoom }] });
+    } else {
+      video.style.transform = `scale(${currentZoom})`;
+    }
+    btnZoom.textContent = currentZoom + 'x';
+
+    if (currentZoom === 2) {
+      showToast(currentLang === 'zh' ? '🔍 已放大 2x，請確保手機已拉遠避開陰影' : '🔍 2x Zoom. Ensure phone is far enough to avoid shadow.');
+    }
+  } catch (e) {
+    video.style.transform = `scale(${currentZoom})`;
+    btnZoom.textContent = currentZoom + 'x';
+  }
 });
 
 function srgbChannelToLinear(c) {
@@ -432,13 +465,14 @@ document.getElementById('btnSave').addEventListener('click', () => {
   const date = document.getElementById('inputRoastDate').value || '-';
   const processType = document.getElementById('inputProcess').value;
   const dropTemp = document.getElementById('inputDropTemp').value || '-';
+  const sampleType = document.getElementById('inputSampleType').value;
 
   const now = new Date();
   const pad = n => String(n).padStart(2, '0');
   const timestamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
 
   records.push({
-    date, name, process: processType, dropTemp,
+    date, name, process: processType, sample: sampleType, dropTemp,
     lstar: currentLstar, agtron: currentAgtron || '-', sd: currentSD || '-', timestamp
   });
 
@@ -453,10 +487,10 @@ document.getElementById('btnSave').addEventListener('click', () => {
 document.getElementById('btnExport').addEventListener('click', () => {
   if (records.length === 0) return;
 
-  let csv = `\uFEFF${t('csv_date')},${t('csv_name')},${t('csv_process')},${t('csv_temp')},${t('csv_lstar')},${t('csv_agtron')},${t('csv_sd')},${t('csv_time')}\n`;
+  let csv = `\uFEFF${t('csv_date')},${t('csv_name')},${t('csv_sample')},${t('csv_process')},${t('csv_temp')},${t('csv_lstar')},${t('csv_agtron')},${t('csv_sd')},${t('csv_time')}\n`;
   records.forEach(r => {
     const safeName = String(r.name).replace(/"/g, '""');
-    csv += `"${r.date}","${safeName}","${r.process}","${r.dropTemp}","${r.lstar}","${r.agtron || '-'}","${r.sd || '-'}","${r.timestamp}"\n`;
+    csv += `"${r.date}","${safeName}","${r.sample || '-'}","${r.process}","${r.dropTemp}","${r.lstar}","${r.agtron || '-'}","${r.sd || '-'}","${r.timestamp}"\n`;
   });
 
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -477,6 +511,34 @@ document.getElementById('btnClear').addEventListener('click', () => {
   showToast(t('t_cleared'));
 });
 
+// ================= Iframe 跳脫與複製網址邏輯 =================
+const isInIframe = window.self !== window.top;
+const iframeBanner = document.getElementById('iframe-banner');
+const btnFullscreenLink = document.getElementById('btnFullscreenLink');
+
+if (isInIframe) {
+  iframeBanner.style.display = 'block';
+  btnFullscreenLink.addEventListener('click', (e) => {
+    e.preventDefault();
+    window.open(window.location.href, '_blank');
+  });
+  const btnInstall = document.getElementById('btnInstall');
+  if (btnInstall) btnInstall.style.display = 'none';
+}
+
+document.getElementById('btnCopyUrl').addEventListener('click', () => {
+  const currentUrl = window.location.href;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(currentUrl).then(() => {
+      showToast(t('t_copied'));
+    }).catch(() => {
+      prompt('請手動複製此網址：', currentUrl);
+    });
+  } else {
+    prompt('請手動複製此網址：', currentUrl);
+  }
+});
+
 // ================= PWA 註冊與安裝邏輯 =================
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
@@ -489,7 +551,7 @@ const btnInstall = document.getElementById('btnInstall');
 const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
 const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
 
-if (!isStandalone) {
+if (!isStandalone && !isInIframe) {
   if (isIOS) {
     btnInstall.style.display = 'block';
     btnInstall.textContent = '📲 加入 iPhone 主畫面';
@@ -514,5 +576,5 @@ if (!isStandalone) {
 }
 
 window.addEventListener('appinstalled', () => {
-  btnInstall.style.display = 'none';
+  if (btnInstall) btnInstall.style.display = 'none';
 });

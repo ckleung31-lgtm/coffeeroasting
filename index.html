@@ -12,6 +12,12 @@
 </head>
 <body>
 
+<!-- Iframe 跳脫提示 -->
+<div id="iframe-banner" style="display: none; background: #2196F3; color: white; padding: 10px 16px; text-align: center; font-size: 14px; position: sticky; top: 0; z-index: 999;">
+  ⚠️ 為確保鏡頭正常運作，建議
+  <a href="#" id="btnFullscreenLink" style="color: #fff; font-weight: bold; text-decoration: underline;">點擊此處全螢幕開啟</a>
+</div>
+
 <div id="top-bar">
   <div class="brand">
     <div class="app-title" data-i18n="app_title">咖啡豆色度分析</div>
@@ -26,10 +32,13 @@
   <video id="preview" autoplay muted playsinline webkit-playsinline></video>
   <div id="reticle"></div>
 
+  <!-- 變焦按鈕 -->
+  <button id="btnZoom" class="cam-btn" style="position: absolute; top: 16px; right: 16px; padding: 8px 12px; font-size: 14px; z-index: 5;">1x</button>
+
   <div class="camera-controls">
     <button id="btnTorch" class="cam-btn" data-i18n="btn_torch" style="display:none;">🔦 補光</button>
     <button id="btnWhite" class="cam-btn" data-i18n="btn_white" disabled>📄 白平衡</button>
-    <button id="btnBean" class="cam-btn" data-i18n="btn_bean" disabled>🫘 測量豆</button>
+    <button id="btnBean" class="cam-btn" data-i18n="btn_bean" disabled>🫘 測量</button>
   </div>
 </div>
 
@@ -75,15 +84,15 @@
 
     <div class="tech-readout">
       <div id="whiteInfo" data-i18n="wb_uncorrected">白平衡：未校正</div>
-      <div id="beanInfo" data-i18n="bean_unmeasured">豆數據：未測量</div>
+      <div id="beanInfo" data-i18n="bean_unmeasured">樣本數據：未測量</div>
     </div>
-    <div class="hint-text" data-i18n="hint_shadow">💡 已自動剔除 35% 豆縫陰影與 15% 反光點，僅計算豆身表面有效像素。</div>
+    <div class="hint-text" data-i18n="hint_shadow">💡 已自動剔除 35% 陰影與 15% 反光，僅計算表面有效像素。</div>
   </div>
 
   <details class="card guide-details">
     <summary class="guide-summary" data-i18n="guide_title">📦 暗盒製作與拍攝圖解（點擊展開）</summary>
     <div class="guide-content">
-      <p class="guide-desc" data-i18n="guide_intro">固定光線與距離是準確測量整粒熟豆的關鍵：</p>
+      <p class="guide-desc" data-i18n="guide_intro">固定光線與距離是準確測量的關鍵：</p>
       <div class="svg-grid">
         <div class="svg-box">
           <svg viewBox="0 0 300 215" width="100%" aria-label="Light box setup diagram">
@@ -97,15 +106,12 @@
             <line x1="25" y1="48" x2="25" y2="188" stroke="#00E676" stroke-width="1.5" stroke-dasharray="3,3"/>
             <text x="6" y="115" fill="#00E676" font-size="10" font-family="monospace">15-20</text>
             <text x="12" y="127" fill="#00E676" font-size="10" font-family="monospace">cm</text>
-            <ellipse cx="95" cy="182" rx="10" ry="5" fill="#6D4C41"/>
-            <ellipse cx="117" cy="182" rx="10" ry="5" fill="#5D4037"/>
-            <ellipse cx="139" cy="182" rx="10" ry="5" fill="#6D4C41"/>
-            <ellipse cx="161" cy="182" rx="10" ry="5" fill="#5D4037"/>
-            <ellipse cx="183" cy="182" rx="10" ry="5" fill="#6D4C41"/>
-            <ellipse cx="205" cy="182" rx="10" ry="5" fill="#5D4037"/>
+            <ellipse cx="95" cy="182" rx="10" ry="5" fill="#6D4C41"/><ellipse cx="117" cy="182" rx="10" ry="5" fill="#5D4037"/>
+            <ellipse cx="139" cy="182" rx="10" ry="5" fill="#6D4C41"/><ellipse cx="161" cy="182" rx="10" ry="5" fill="#5D4037"/>
+            <ellipse cx="183" cy="182" rx="10" ry="5" fill="#6D4C41"/><ellipse cx="205" cy="182" rx="10" ry="5" fill="#5D4037"/>
             <text x="150" y="18" fill="#e2e8f0" font-size="11" text-anchor="middle" font-family="sans-serif" data-i18n="svg_top_label">iPhone (鏡頭 + 閃光燈同時露出)</text>
             <text x="222" y="66" fill="#FFC107" font-size="10" text-anchor="middle" font-family="sans-serif" data-i18n="svg_diffuser">霧面膠帶柔光</text>
-            <text x="150" y="206" fill="#a0aec0" font-size="11" text-anchor="middle" font-family="sans-serif" data-i18n="svg_bottom_label">熟豆平鋪單層、鋪滿取樣框</text>
+            <text x="150" y="206" fill="#a0aec0" font-size="11" text-anchor="middle" font-family="sans-serif" data-i18n="svg_bottom_label">樣本平鋪單層、鋪滿取樣框</text>
           </svg>
         </div>
         <div class="svg-box">
@@ -120,9 +126,7 @@
             <rect x="165" y="26" width="120" height="80" rx="6" fill="#1a1e24" stroke="#FF5252" stroke-width="1.5"/>
             <text x="225" y="17" fill="#FF5252" font-size="11" font-weight="bold" text-anchor="middle" font-family="sans-serif" data-i18n="svg_bad">✗ 過疏露底 / 堆疊</text>
             <g fill="#6D4C41" stroke="#3E2723" stroke-width="1">
-              <ellipse cx="195" cy="51" rx="11" ry="7"/>
-              <ellipse cx="250" cy="76" rx="11" ry="7"/>
-              <ellipse cx="215" cy="83" rx="11" ry="7"/>
+              <ellipse cx="195" cy="51" rx="11" ry="7"/><ellipse cx="250" cy="76" rx="11" ry="7"/><ellipse cx="215" cy="83" rx="11" ry="7"/>
             </g>
             <text x="150" y="125" fill="#a0aec0" font-size="10" text-anchor="middle" font-family="sans-serif" data-i18n="svg_compare_note">露白會拉高 L*；堆疊會產生深陰影</text>
           </svg>
@@ -130,8 +134,8 @@
       </div>
       <ul class="guide-list">
         <li data-i18n="guide_li1"><b>箱頂開孔：</b>開約 3.5 × 2.5 cm 孔，確保鏡頭與閃光燈同時無遮擋。</li>
-        <li data-i18n="guide_li2"><b>iPhone 補光調節：</b>控制中心長按手電筒調至<b>第 1–2 格（低亮度）</b>，並在閃光燈貼一層霧面膠帶柔光，避免豆面油光過曝。</li>
-        <li data-i18n="guide_li3"><b>同平面校準：</b>先放白紙按「白平衡」，再原位換上熟豆按「測量豆」。</li>
+        <li data-i18n="guide_li2"><b>光線調節：</b>控制中心長按手電筒調至<b>第 1–2 格（低亮度）</b>，並在閃光燈貼一層霧面膠帶柔光，避免油光過曝。</li>
+        <li data-i18n="guide_li3"><b>同平面校準：</b>先放白紙按「白平衡」，再原位換上樣本按「測量」。</li>
       </ul>
     </div>
   </details>
@@ -144,6 +148,13 @@
       <div class="form-group">
         <label data-i18n="label_name">豆名 / 產地</label>
         <input type="text" id="inputBeanName" data-i18n-placeholder="ph_name" placeholder="例：耶加雪菲">
+      </div>
+      <div class="form-group">
+        <label data-i18n="label_sample">樣本類型</label>
+        <select id="inputSampleType">
+          <option value="Bean" data-i18n="opt_bean">原豆 (Whole Bean)</option>
+          <option value="Grinded" data-i18n="opt_grinded">咖啡粉 (Ground)</option>
+        </select>
       </div>
       <div class="form-group">
         <label data-i18n="label_process">處理法 (影響表面質地)</label>
@@ -212,6 +223,11 @@
       </ol>
     </div>
   </div>
+
+  <div style="margin-top: 15px;">
+    <button id="btnCopyUrl" class="action-btn" style="background: #1f242d; color: #fff; font-size: 13px; padding: 10px; border: 1px solid #262c36;">🔗 複製獨立網址（方便加到主畫面）</button>
+  </div>
+
   <div class="footer-copyright">Green Door Coffee © 2026</div>
 </footer>
 
