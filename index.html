@@ -5,17 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>咖啡豆色度分析儀 / Coffee Color Meter</title>
 <link rel="stylesheet" href="style.css">
-<!-- PWA 設定 -->
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 </head>
 <body>
 
-<!-- Iframe 跳脫提示 -->
 <div id="iframe-banner" style="display: none; background: #2196F3; color: white; padding: 10px 16px; text-align: center; font-size: 14px; position: sticky; top: 0; z-index: 999;">
-  ⚠️ 為確保鏡頭正常運作，建議
-  <a href="#" id="btnFullscreenLink" style="color: #fff; font-weight: bold; text-decoration: underline;">點擊此處全螢幕開啟</a>
+  ⚠️ 為確保鏡頭正常運作，建議 <a href="#" id="btnFullscreenLink" style="color: #fff; font-weight: bold; text-decoration: underline;">點擊此處全螢幕開啟</a>
 </div>
 
 <div id="top-bar">
@@ -31,10 +28,7 @@
 <div id="camera-container">
   <video id="preview" autoplay muted playsinline webkit-playsinline></video>
   <div id="reticle"></div>
-
-  <!-- 變焦按鈕 -->
   <button id="btnZoom" class="cam-btn" style="position: absolute; top: 16px; right: 16px; padding: 8px 12px; font-size: 14px; z-index: 5;">1x</button>
-
   <div class="camera-controls">
     <button id="btnTorch" class="cam-btn" data-i18n="btn_torch" style="display:none;">🔦 補光</button>
     <button id="btnWhite" class="cam-btn" data-i18n="btn_white" disabled>📄 白平衡</button>
@@ -51,7 +45,6 @@
       <span class="card-label" data-i18n="live_data">ANALYZER OUTPUT / 實時分析</span>
       <span class="badge" id="roastBadge" data-i18n="roast_wait">等待測量</span>
     </div>
-
     <div class="omni-metrics">
       <div class="metric-primary">
         <div class="metric-title">L* VALUE</div>
@@ -59,29 +52,14 @@
       </div>
       <div class="metric-divider"></div>
       <div class="metric-secondary">
-        <div class="metric-sub-row">
-          <span class="sub-label">EST. AGTRON</span>
-          <span class="sub-val" id="agtronEst">—</span>
-        </div>
-        <div class="metric-sub-row">
-          <span class="sub-label" data-i18n="label_sd">均勻度 SD</span>
-          <span class="sub-val" id="sdVal">—</span>
-        </div>
+        <div class="metric-sub-row"><span class="sub-label">EST. AGTRON</span><span class="sub-val" id="agtronEst">—</span></div>
+        <div class="metric-sub-row"><span class="sub-label" data-i18n="label_sd">均勻度 SD</span><span class="sub-val" id="sdVal">—</span></div>
       </div>
     </div>
-
     <div class="spectrum-wrap">
-      <div class="spectrum-bar">
-        <div class="spectrum-marker" id="spectrumMarker" style="left: 50%; display: none;"></div>
-      </div>
-      <div class="spectrum-ticks">
-        <span>85 (Light)</span>
-        <span>60 (Med)</span>
-        <span>35</span>
-        <span>15 (Dark)</span>
-      </div>
+      <div class="spectrum-bar"><div class="spectrum-marker" id="spectrumMarker" style="left: 50%; display: none;"></div></div>
+      <div class="spectrum-ticks"><span>85 (Light)</span><span>60 (Med)</span><span>35</span><span>15 (Dark)</span></div>
     </div>
-
     <div class="tech-readout">
       <div id="whiteInfo" data-i18n="wb_uncorrected">白平衡：未校正</div>
       <div id="beanInfo" data-i18n="bean_unmeasured">樣本數據：未測量</div>
@@ -95,12 +73,11 @@
       <p class="guide-desc" data-i18n="guide_intro">固定光線與距離是準確測量的關鍵：</p>
       <div class="svg-grid">
         <div class="svg-box">
-          <svg viewBox="0 0 300 215" width="100%" aria-label="Light box setup diagram">
+          <svg viewBox="0 0 300 215" width="100%">
             <rect x="45" y="48" width="210" height="142" fill="#14171a" stroke="#4a5568" stroke-width="2" rx="4"/>
             <rect x="105" y="45" width="90" height="8" fill="#0d0f12"/>
             <rect x="85" y="28" width="130" height="16" rx="4" fill="#2d3748" stroke="#a0aec0" stroke-width="1.5"/>
-            <circle cx="132" cy="44" r="4" fill="#00E676"/>
-            <circle cx="165" cy="44" r="4" fill="#FFC107"/>
+            <circle cx="132" cy="44" r="4" fill="#00E676"/><circle cx="165" cy="44" r="4" fill="#FFC107"/>
             <rect x="157" y="48" width="16" height="4" fill="#fff" opacity="0.85"/>
             <polygon points="165,52 95,172 225,172" fill="#FFC107" opacity="0.1"/>
             <line x1="25" y1="48" x2="25" y2="188" stroke="#00E676" stroke-width="1.5" stroke-dasharray="3,3"/>
@@ -115,7 +92,7 @@
           </svg>
         </div>
         <div class="svg-box">
-          <svg viewBox="0 0 300 135" width="100%" aria-label="Bean placement comparison">
+          <svg viewBox="0 0 300 135" width="100%">
             <rect x="15" y="26" width="120" height="80" rx="6" fill="#1a1e24" stroke="#00E676" stroke-width="1.5"/>
             <text x="75" y="17" fill="#00E676" font-size="11" font-weight="bold" text-anchor="middle" font-family="sans-serif" data-i18n="svg_good">✓ 單層緊密鋪滿</text>
             <g fill="#6D4C41" stroke="#3E2723" stroke-width="1">
@@ -140,6 +117,7 @@
     </div>
   </details>
 
+  <!-- 儲存表單：已加入樣本類型 -->
   <div class="card">
     <div class="card-header">
       <span class="card-label" data-i18n="save_title">📝 儲存測量記錄</span>
@@ -150,7 +128,7 @@
         <input type="text" id="inputBeanName" data-i18n-placeholder="ph_name" placeholder="例：耶加雪菲">
       </div>
 
-      <!-- 樣本類型下拉選單 -->
+      <!-- 這裡就是新增的樣本類型 -->
       <div class="form-group">
         <label data-i18n="label_sample">樣本類型</label>
         <select id="inputSampleType">
@@ -191,11 +169,7 @@
     </div>
     <p style="font-size:12px; color:#8b949e; margin-top:8px;" data-i18n="table_desc">L* 值 (明度) 越低，代表豆子越深。不同相機/光源會有少許偏差，建議建立自己的基準。</p>
     <table>
-      <tr>
-        <th data-i18n="th_lstar">L* 值範圍</th>
-        <th data-i18n="th_roast">烘焙度 (粗略)</th>
-        <th data-i18n="th_agtron">Agtron 參考</th>
-      </tr>
+      <tr><th data-i18n="th_lstar">L* 值範圍</th><th data-i18n="th_roast">烘焙度 (粗略)</th><th data-i18n="th_agtron">Agtron 參考</th></tr>
       <tr><td>75 - 85</td><td data-i18n="roast_light">淺焙 (Light)</td><td>~ 85-95</td></tr>
       <tr><td>60 - 75</td><td data-i18n="roast_ml">中淺焙 (Medium-Light)</td><td>~ 70-80</td></tr>
       <tr><td>45 - 60</td><td data-i18n="roast_med">中焙 (Medium)</td><td>~ 55-65</td></tr>
@@ -226,11 +200,9 @@
       </ol>
     </div>
   </div>
-
   <div style="margin-top: 15px;">
     <button id="btnCopyUrl" class="action-btn" style="background: #1f242d; color: #fff; font-size: 13px; padding: 10px; border: 1px solid #262c36;">🔗 複製獨立網址（方便加到主畫面）</button>
   </div>
-
   <div class="footer-copyright">Green Door Coffee © 2026</div>
 </footer>
 
