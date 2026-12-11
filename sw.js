@@ -1,4 +1,4 @@
-const CACHE_NAME = 'coffee-meter-v3'; // 改咗做 v3，強制手機重新下載
+const CACHE_NAME = 'coffee-meter-v4'; // 改咗做 v4，強制手機重新下載
 const ASSETS = [
   './',
   './index.html',

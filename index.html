@@ -14,12 +14,12 @@
 <meta name="apple-mobile-web-app-title" content="色度儀">
 <link rel="apple-touch-icon" href="icon-192x192.png">
 <!-- ============================================ -->
-
 </head>
 <body>
 
 <div id="iframe-banner" style="display: none; background: #2196F3; color: white; padding: 10px 16px; text-align: center; font-size: 14px; position: sticky; top: 0; z-index: 999;">
-  ⚠️ 為確保鏡頭正常運作，建議 <a href="#" id="btnFullscreenLink" style="color: #fff; font-weight: bold; text-decoration: underline;">點擊此處全螢幕開啟</a>
+  <span data-i18n="iframe_warn">⚠️ 為確保鏡頭正常運作，建議</span>
+  <a href="#" id="btnFullscreenLink" style="color: #fff; font-weight: bold; text-decoration: underline;" data-i18n="iframe_open_btn">點擊此處全螢幕開啟</a>
 </div>
 
 <div id="top-bar">
@@ -43,24 +43,31 @@
     <button class="segment-btn" data-type="Grinded" onclick="setSampleType('Grinded')">☕ 咖啡粉</button>
   </div>
 
-  <button id="btnZoom" class="cam-btn" style="position: absolute; top: 16px; right: 16px; padding: 8px 12px; font-size: 14px; z-index: 5;">1x</button>
+  <button id="btnZoom" class="cam-btn zoom-btn" disabled>2x</button>
 
   <div class="camera-controls">
     <button id="btnTorch" class="cam-btn" data-i18n="btn_torch" style="display:none;">🔦 補光</button>
     <button id="btnWhite" class="cam-btn" data-i18n="btn_white" disabled>📄 白平衡</button>
-    <button id="btnBean" class="cam-btn" data-i18n="btn_bean" disabled>🫘 測量</button>
+    <button id="btnResetWb" class="cam-btn" data-i18n="btn_reset_wb" disabled>↺ 重設</button>
+    <button id="btnBean" class="cam-btn" data-i18n="btn_bean" disabled>🫘 測量原豆</button>
   </div>
 </div>
 
 <div class="panel">
   <button id="btnCamera" class="action-btn" data-i18n="btn_camera">📷 開啟鏡頭</button>
-  <button id="btnInstall" class="action-btn" style="display: none; background: #2196F3; color: #fff; border: 1px solid #1976D2;">📲 安裝為手機 App</button>
+  <button id="btnInstall" class="action-btn install-btn" style="display: none;">📲 安裝為手機 App</button>
 
+  <!-- Omni 風格分析結果主卡 -->
   <div class="card omni-result-card">
     <div class="card-header">
       <span class="card-label" data-i18n="live_data">ANALYZER OUTPUT / 實時分析</span>
       <span class="badge" id="roastBadge" data-i18n="roast_wait">等待測量</span>
     </div>
+
+    <div class="mode-banner" id="modeTip" data-i18n="tip_bean_mode">
+      原豆模式：自動剔除豆縫陰影與反光；2x 放大可拉遠手機減少遮光。
+    </div>
+
     <div class="omni-metrics">
       <div class="metric-primary">
         <div class="metric-title">L* VALUE</div>
@@ -72,25 +79,26 @@
         <div class="metric-sub-row"><span class="sub-label" data-i18n="label_sd">均勻度 SD</span><span class="sub-val" id="sdVal">—</span></div>
       </div>
     </div>
+
     <div class="spectrum-wrap">
       <div class="spectrum-bar"><div class="spectrum-marker" id="spectrumMarker" style="left: 50%; display: none;"></div></div>
       <div class="spectrum-ticks"><span>85 (Light)</span><span>60 (Med)</span><span>35</span><span>15 (Dark)</span></div>
     </div>
+
     <div class="tech-readout">
       <div id="whiteInfo" data-i18n="wb_uncorrected">白平衡：未校正</div>
       <div id="beanInfo" data-i18n="bean_unmeasured">樣本數據：未測量</div>
     </div>
-    <div class="hint-text" data-i18n="hint_shadow">💡 已自動剔除陰影與反光，僅計算表面有效像素。</div>
+    <div class="hint-text" data-i18n="hint_shadow">💡 每次測量會連續取樣 3 次取平均，減少單幀對焦或光線波動。</div>
   </div>
 
-  <!-- 暗盒圖解：完整還原版 -->
+  <!-- 暗盒圖解 -->
   <details class="card guide-details">
     <summary class="guide-summary" data-i18n="guide_title">📦 暗盒製作與拍攝圖解（點擊展開）</summary>
     <div class="guide-content">
-      <p class="guide-desc" data-i18n="guide_intro">固定光線與距離是準確測量整粒熟豆的關鍵：</p>
+      <p class="guide-desc" data-i18n="guide_intro">固定光線與距離是準確測量的關鍵（假設咖啡粉比原豆更貼近內部真實色度）：</p>
 
       <div class="svg-grid">
-        <!-- 圖示 1：暗盒剖面圖 -->
         <div class="svg-box">
           <svg viewBox="0 0 300 215" width="100%" aria-label="Light box setup diagram">
             <rect x="45" y="48" width="210" height="142" fill="#14171a" stroke="#4a5568" stroke-width="2" rx="4"/>
@@ -112,7 +120,6 @@
           </svg>
         </div>
 
-        <!-- 圖示 2：擺放對比 -->
         <div class="svg-box">
           <svg viewBox="0 0 300 135" width="100%" aria-label="Bean placement comparison">
             <rect x="15" y="26" width="120" height="80" rx="6" fill="#1a1e24" stroke="#00E676" stroke-width="1.5"/>
@@ -134,12 +141,13 @@
 
       <ul class="guide-list">
         <li data-i18n="guide_li1"><b>箱頂開孔：</b>開約 3.5 × 2.5 cm 孔，確保鏡頭與閃光燈同時無遮擋。</li>
-        <li data-i18n="guide_li2"><b>iPhone 補光調節：</b>控制中心長按手電筒調至<b>第 1–2 格（低亮度）</b>，並在閃光燈貼一層霧面膠帶柔光，避免豆面油光過曝。</li>
-        <li data-i18n="guide_li3"><b>同平面校準：</b>先放白紙按「白平衡」，再原位換上樣本按「測量」。</li>
+        <li data-i18n="guide_li2"><b>光線調節：</b>控制中心長按手電筒調至<b>第 1–2 格（低亮度）</b>，並在閃光燈貼一層霧面膠帶柔光，避免油光過曝。</li>
+        <li data-i18n="guide_li3"><b>同平面校準：</b>先放白紙按「白平衡」，再原位換上原豆或刮平嘅咖啡粉按「測量」。</li>
       </ul>
     </div>
   </details>
 
+  <!-- 儲存紀錄 -->
   <div class="card">
     <div class="card-header">
       <span class="card-label" data-i18n="save_title">📝 儲存測量記錄</span>
@@ -149,7 +157,6 @@
         <label data-i18n="label_name">豆名 / 產地</label>
         <input type="text" id="inputBeanName" data-i18n-placeholder="ph_name" placeholder="例：耶加雪菲">
       </div>
-
       <div class="form-group">
         <label data-i18n="label_process">處理法 (影響表面質地)</label>
         <select id="inputProcess">
@@ -167,15 +174,27 @@
         <label data-i18n="label_date">烘焙日期</label>
         <input type="date" id="inputRoastDate">
       </div>
+      <div class="form-group">
+        <label data-i18n="label_note">備註（可選）</label>
+        <input type="text" id="inputNote" data-i18n-placeholder="ph_note" placeholder="例：1x / 2x、DTR 16%">
+      </div>
     </div>
     <button id="btnSave" class="action-btn" data-i18n="btn_save" disabled>➕ 將數值加入紀錄</button>
     <button id="btnExport" class="action-btn secondary-btn" data-i18n="btn_export" disabled>📥 匯出 CSV (給 Google Sheet)</button>
+
     <div class="record-footer">
       <div class="val" id="recordCount" data-i18n="records_count">目前紀錄：0 筆</div>
-      <button id="btnClear" class="text-btn" data-i18n="btn_clear" style="display:none;">🗑️ 清除紀錄</button>
+      <div class="record-actions">
+        <button id="btnUndo" class="text-btn muted-btn" data-i18n="btn_undo" style="display:none;">↩ 刪最後一筆</button>
+        <button id="btnClear" class="text-btn" data-i18n="btn_clear" style="display:none;">🗑️ 清除全部</button>
+      </div>
     </div>
+
+    <!-- 最近紀錄預覽 -->
+    <div id="recentRecords" class="recent-list"></div>
   </div>
 
+  <!-- 對照表 -->
   <div class="card">
     <div class="card-header">
       <span class="card-label" data-i18n="table_title">📊 L* 與 Agtron 參考對照表</span>
@@ -189,7 +208,7 @@
       <tr><td>30 - 45</td><td data-i18n="roast_md">中深焙 (Medium-Dark)</td><td>~ 40-50</td></tr>
       <tr><td>0 - 30</td><td data-i18n="roast_dark">深焙 (Dark)</td><td>~ 25-35</td></tr>
     </table>
-    <p style="font-size:12px; color:#ffab40; margin-top:10px;" data-i18n="note_process">💡 備註：日曬豆表面較粗糙且帶有銀皮，同一烘焙度下，L* 值通常會比水洗豆稍微偏低。</p>
+    <p style="font-size:12px; color:#ffab40; margin-top:10px;" data-i18n="note_process">💡 備註：日曬豆表面較粗糙且帶有銀皮，同一烘焙度下，L* 值通常會比水洗豆稍微偏低；磨粉後測通常較穩定。</p>
   </div>
 </div>
 
@@ -197,33 +216,33 @@
   <div class="footer-title" data-i18n="footer_install_title">📲 將此工具加入手機主畫面（免 App Store）</div>
   <div class="install-guide-grid">
     <div class="guide-box">
-      <div class="guide-device">🍎 iPhone (Safari)</div>
+      <div class="guide-device" data-i18n="guide_ios_title">🍎 iPhone (Safari)</div>
       <ol class="install-steps">
-        <li>撳底部嘅 <b>分享掣</b> <span class="icon-share"></span></li>
-        <li>向下捲，揀 <b>加入主畫面</b> <span class="icon-plus"></span></li>
-        <li>撳右上角 <b>加入</b> 搞掂！</li>
+        <li data-i18n="guide_ios_1">撳底部嘅 <b>分享掣</b> <span class="icon-share"></span></li>
+        <li data-i18n="guide_ios_2">向下捲，揀 <b>加入主畫面</b> <span class="icon-plus"></span></li>
+        <li data-i18n="guide_ios_3">撳右上角 <b>加入</b> 搞掂！</li>
       </ol>
     </div>
     <div class="guide-box">
-      <div class="guide-device">🤖 Android (Chrome)</div>
+      <div class="guide-device" data-i18n="guide_android_title">🤖 Android (Chrome)</div>
       <ol class="install-steps">
-        <li>撳右上角 <b>三點選單</b> <span class="icon-dots"></span></li>
-        <li>揀 <b>安裝應用程式</b> 或 <b>加到主畫面</b></li>
-        <li>撳 <b>安裝</b> 搞掂！</li>
+        <li data-i18n="guide_android_1">撳右上角 <b>三點選單</b> <span class="icon-dots"></span></li>
+        <li data-i18n="guide_android_2">揀 <b>安裝應用程式</b> 或 <b>加到主畫面</b></li>
+        <li data-i18n="guide_android_3">撳 <b>安裝</b> 搞掂！</li>
       </ol>
     </div>
   </div>
   <div style="margin-top: 15px;">
-    <button id="btnCopyUrl" class="action-btn" style="background: #1f242d; color: #fff; font-size: 13px; padding: 10px; border: 1px solid #262c36;">🔗 複製獨立網址（方便加到主畫面）</button>
+    <button id="btnCopyUrl" class="action-btn copy-btn" data-i18n="btn_copy_url">🔗 複製獨立網址（方便加到主畫面）</button>
   </div>
   <div class="footer-copyright">Green Door Coffee © 2026</div>
 </footer>
 
 <div id="installModal">
   <div class="modal-content">
-    <h3>📲 安裝到 iPhone</h3>
-    <p>請跟隨以下步驟：<br><br>1. 撳底部嘅 <b>分享 (Share)</b> 掣<br>2. 向下捲，揀 <b>加入主畫面 (Add to Home Screen)</b><br>3. 撳右上角 <b>加入</b></p>
-    <button onclick="document.getElementById('installModal').style.display='none'">明白</button>
+    <h3 data-i18n="modal_ios_title">📲 安裝到 iPhone</h3>
+    <p data-i18n="modal_ios_body">請跟隨以下步驟：<br><br>1. 撳底部嘅 <b>分享 (Share)</b> 掣<br>2. 向下捲，揀 <b>加入主畫面 (Add to Home Screen)</b><br>3. 撳右上角 <b>加入</b></p>
+    <button id="btnCloseModal" onclick="document.getElementById('installModal').style.display='none'" data-i18n="modal_ok">明白</button>
   </div>
 </div>
 
